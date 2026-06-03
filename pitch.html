@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DMT Digital Board · Persona Pitch — Orion</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    try { var t = localStorage.getItem("dmt_theme") || "dark"; document.documentElement.setAttribute("data-theme", t); }
+    catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
+  })();
+</script>
+<script src="shared.js"></script>
+<style id="dmt-css"></style>
+<style>
+  body { padding-bottom: 60px; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+  .pitch-header {
+    padding: 28px 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  .home-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+    font-size: 12px; color: #fff;
+  }
+
+  .hero { padding: 24px 0 40px; text-align: center; }
+  .hero .eyebrow {
+    display: inline-block; padding: 6px 14px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    background: rgba(99,102,241,.18); color: #c4b5fd;
+    border: 1px solid rgba(99,102,241,.3); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 5vw, 54px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; margin-bottom: 12px; }
+  .hero p { color: rgba(255,255,255,.7); font-size: 16px; max-width: 720px; margin: 0 auto; line-height: 1.6; }
+
+  /* Tabs */
+  .tab-strip {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding: 14px 4px 18px; margin: 0 -4px;
+  }
+  .tab-strip::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 12px 18px; border-radius: 14px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    font-size: 13px; font-weight: 600; cursor: pointer; color: #fff;
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 8px;
+    transition: all .2s;
+  }
+  .tab:hover { background: rgba(255,255,255,.10); }
+  .tab.active {
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    border-color: transparent;
+    box-shadow: 0 12px 28px -10px rgba(168,85,247,.55);
+  }
+  .tab .ic { font-size: 16px; }
+
+  /* Persona section */
+  .persona-section { display: none; padding-top: 12px; }
+  .persona-section.active { display: block; animation: fade .25s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
+
+  .persona-hero {
+    padding: 32px; border-radius: 22px; margin-bottom: 24px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(18px);
+    display: grid; grid-template-columns: 1fr; gap: 24px;
+    position: relative; overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .persona-hero { grid-template-columns: 320px 1fr; }
+  }
+  .persona-hero::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 280px; height: 280px; border-radius: 50%;
+    background: radial-gradient(circle, var(--accent), transparent 70%);
+    opacity: .35; pointer-events: none;
+  }
+  .persona-card-big {
+    padding: 24px; border-radius: 18px;
+    background: linear-gradient(160deg, var(--accent-from), var(--accent-to));
+    color: #fff; position: relative;
+  }
+  .persona-card-big .icon { font-size: 50px; margin-bottom: 12px; }
+  .persona-card-big h2 { font-size: 24px; font-weight: 800; }
+  .persona-card-big .sub { font-size: 12px; opacity: .85; margin-top: 4px; }
+  .persona-card-big .cta {
+    display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap;
+  }
+  .persona-card-big .cta a {
+    flex: 1; min-width: 110px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(255,255,255,.18); color: #fff;
+    font-size: 12px; font-weight: 600; text-align: center;
+    border: 1px solid rgba(255,255,255,.25);
+  }
+
+  .persona-summary h2 {
+    font-size: 28px; font-weight: 800; margin-bottom: 6px;
+  }
+  .persona-summary .role {
+    font-size: 13px; color: rgba(255,255,255,.6); margin-bottom: 16px;
+  }
+  .persona-summary .tagline {
+    font-size: 18px; font-weight: 600; line-height: 1.45;
+    margin-bottom: 18px;
+  }
+  .persona-summary .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .meta-pill {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+  }
+
+  .info-grid {
+    display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 24px;
+  }
+  @media (min-width: 1024px) { .info-grid { grid-template-columns: 1fr 1fr; } }
+
+  .info-card {
+    padding: 24px; border-radius: 18px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(14px);
+  }
+  .info-card h3 {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 16px; font-weight: 700; margin-bottom: 14px;
+  }
+  .info-card h3 .icon-badge {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .info-card.theme-features h3 .icon-badge { background: linear-gradient(135deg,#3b82f6,#06b6d4); }
+  .info-card.theme-usp h3 .icon-badge      { background: linear-gradient(135deg,#a855f7,#ec4899); }
+  .info-card.theme-problem h3 .icon-badge  { background: linear-gradient(135deg,#ef4444,#f59e0b); }
+  .info-card.theme-pitch h3 .icon-badge    { background: linear-gradient(135deg,#fbbf24,#f97316); }
+  .info-card.theme-benefits h3 .icon-badge { background: linear-gradient(135deg,#10b981,#059669); }
+
+  /* ===== LIGHT THEME FOR PITCH PAGE ===== */
+  html[data-theme="light"] body {
+    color: #1a1f3a;
+  }
+  html[data-theme="light"] .tab,
+  html[data-theme="light"] .info-card,
+  html[data-theme="light"] .persona-hero,
+  html[data-theme="light"] .meta-pill,
+  html[data-theme="light"] .feature-col,
+  html[data-theme="light"] .home-link {
+    background: rgba(255,255,255,.82) !important;
+    border-color: rgba(60,60,90,.10) !important;
+    color: #1a1f3a !important;
+  }
+  html[data-theme="light"] .tab:hover { background: rgba(255,255,255,.95) !important; }
+  html[data-theme="light"] .tab.active {
+    background: linear-gradient(135deg, #6366f1, #a855f7) !important;
+    color: #fff !important;
+    border-color: transparent !important;
+  }
+  html[data-theme="light"] .hero p,
+  html[data-theme="light"] .persona-summary .role,
+  html[data-theme="light"] .feature-col h4 { color: rgba(0,0,0,.65) !important; }
+  html[data-theme="light"] .feature-col li { color: #1a1f3a !important; border-bottom-color: rgba(0,0,0,.06) !important; }
+  html[data-theme="light"] .usp-line,
+  html[data-theme="light"] .problem-list li { color: #1a1f3a !important; }
+  html[data-theme="light"] .pitch-quote { color: #5b3a00 !important; }
+  html[data-theme="light"] .benefit-tile .lbl { color: rgba(0,0,0,.7) !important; }
+  html[data-theme="light"] .footer-cta {
+    background: linear-gradient(135deg, rgba(99,102,241,.12), rgba(236,72,153,.08)) !important;
+    color: #1a1f3a !important;
+  }
+  html[data-theme="light"] .footer-cta a {
+    background: rgba(99,102,241,.10);
+    border-color: rgba(99,102,241,.22);
+    color: #312e81;
+  }
+  html[data-theme="light"] .footer-cta a.primary {
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    color: #fff;
+  }
+
+  .feature-cols { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 700px) { .feature-cols { grid-template-columns: 1fr 1fr; } }
+  .feature-col {
+    padding: 14px; border-radius: 12px;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  }
+  .feature-col h4 {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: rgba(255,255,255,.7); margin-bottom: 10px;
+  }
+  .feature-col ul { list-style: none; padding: 0; margin: 0; }
+  .feature-col li {
+    padding: 7px 0; font-size: 13px; color: rgba(255,255,255,.85);
+    display: flex; gap: 8px; align-items: flex-start;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+  .feature-col li:last-child { border-bottom: 0; }
+  .feature-col li::before {
+    content: '✓'; color: #6ee7b7; font-weight: 700; flex-shrink: 0;
+  }
+
+  .usp-line, .problem-line, .pitch-line {
+    font-size: 15px; color: rgba(255,255,255,.85); line-height: 1.65;
+  }
+  .pitch-quote {
+    font-size: 17px; font-weight: 600; line-height: 1.5;
+    padding: 16px 20px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(251,191,36,.12), rgba(249,115,22,.08));
+    border-left: 4px solid #fbbf24;
+    color: #fff8e1;
+    margin-bottom: 14px;
+  }
+
+  .benefit-row {
+    display: grid; grid-template-columns: 1fr; gap: 8px;
+  }
+  @media (min-width: 600px) { .benefit-row { grid-template-columns: 1fr 1fr; } }
+  .benefit-tile {
+    padding: 14px; border-radius: 12px;
+    background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.2);
+  }
+  .benefit-tile .num {
+    font-size: 22px; font-weight: 800; color: #6ee7b7; line-height: 1;
+  }
+  .benefit-tile .lbl {
+    font-size: 12px; color: rgba(255,255,255,.7); margin-top: 6px; line-height: 1.4;
+  }
+
+  .problem-list { list-style: none; padding: 0; margin: 0; }
+  .problem-list li {
+    padding: 10px 0; font-size: 13px; line-height: 1.55; color: rgba(255,255,255,.85);
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .problem-list li:last-child { border-bottom: 0; }
+  .problem-list li::before {
+    content: '✕'; color: #fca5a5; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+
+  .footer-cta {
+    margin-top: 24px; padding: 24px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(99,102,241,.18), rgba(236,72,153,.12));
+    border: 1px solid rgba(168,85,247,.28);
+    display: flex; flex-wrap: wrap; gap: 14px;
+    align-items: center; justify-content: space-between;
+  }
+  .footer-cta strong { font-size: 17px; }
+  .footer-cta .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .footer-cta a {
+    padding: 10px 16px; border-radius: 10px; font-size: 13px;
+    background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.16);
+    font-weight: 600;
+  }
+  .footer-cta a.primary {
+    background: linear-gradient(135deg, #6366f1, #ec4899); border-color: transparent;
+  }
+</style>
+</head>
+<body>
+
+<div class="container pitch-header">
+  <a href="index.html" style="display:flex; align-items:center; gap:12px; color:#fff; text-decoration:none;">
+    <div class="logo">OR</div>
+    <div>
+      <div style="font-size:11px; color:rgba(255,255,255,.55);">Orion · Production DMT</div>
+      <div style="font-weight:700; font-size:15px;">Persona Pitch Deck</div>
+    </div>
+  </a>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <span id="themeToggle"></span>
+    <a href="index.html" class="home-link">← Back to gallery</a>
+  </div>
+</div>
+
+<section class="container hero">
+  <div class="eyebrow">📑 BRD-MAPPED · CEO-READY · 5 PERSONAS</div>
+  <h1>Why DMT Digital Board <span class="gradient-text">earns its place</span><br/>on every shop floor</h1>
+  <p>For every persona — feature catalog, market USP, problem solved, the value pitch for the production CEO, and the hard business benefits. Click a persona to dive in.</p>
+</section>
+
+<div class="container">
+  <div class="tab-strip" id="tab-strip"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+document.getElementById('dmt-css').textContent = DMT.css;
+document.getElementById('themeToggle').innerHTML = DMT.theme.button({compact:false});
+
+const personas = [
+  {
+    id: 'dmt',
+    name: 'DMT Member',
+    role: 'Shop-floor Executive · Daily Data Owner',
+    icon: '👷',
+    accent: 'rgba(34,211,238,.5)',
+    accentFrom: '#22d3ee', accentTo: '#2563eb',
+    webHref: 'web_dmt_member.html',
+    mobileHref: 'mobile_dmt_member.html',
+    tagline: 'The hands behind every data point — empowered to log, learn and improve in under 90 seconds.',
+    meta: ['9 entry modules', 'Photo + voice support', 'Offline-first mobile'],
+
+    featuresWeb: [
+      'Goal sheet entry against 16 specific goals',
+      'Daily attendance with leave & alternate flow',
+      'Safety log calendar (Code 0/1/2)',
+      'Abnormality reporting with corrective steps',
+      'Kaizen, SPL, 5S record keeping',
+      'KPI data entry with target / baseline check',
+      'Auto-prompt for downtime reason on KPI miss',
+      'Action log entry with progress %',
+      'RCA editor (5-Why + CAPA)'
+    ],
+    featuresMobile: [
+      'Quick-log home with horizontal KPI tiles',
+      'One-tap attendance & safety code',
+      'Tap-to-photo abnormality reporting',
+      'Before / After photo capture for Kaizen & 5S',
+      'Mobile KPI entry with auto-validation',
+      'My Action Points — note · update · close',
+      'RCA wizard (5-Why + SAP notification capture)',
+      'Floating quick-form for any module',
+      '21-day OEE trend on home screen'
+    ],
+    usp: 'India\'s first <b>plant-floor mobile DMT app</b> built around the operator — not the manager. Photo-first capture, offline queue, and a 90-second log loop replace 30+ minutes of paperwork. No retraining: workflow mirrors the existing DMT board.',
+    problems: [
+      'Whiteboard erased every shift — no historical record',
+      'Paper logs lost or illegible by the time DMT meeting starts',
+      'KPI entry takes 30 mins, often skipped on busy days',
+      'Abnormalities reported but never tracked to closure',
+      'Operator effort invisible to leadership unless they shout'
+    ],
+    pitch: 'Every operator becomes a data steward. Their daily 90 seconds adds up to ~15,000 logged events a year that the board can act on — instead of dying on a whiteboard.',
+    benefits: [
+      ['90 sec', 'Avg time per log (vs 30 min on paper)'],
+      ['100%',   'Data persistence (vs whiteboard)'],
+      ['+3.1×',  'Kaizen ideas captured per operator'],
+      ['0',      'Photocopying — fully digital trail']
+    ]
+  },
+
+  {
+    id: 'plant',
+    name: 'Plant Head',
+    role: 'DMT Leader · Daily Meeting Owner',
+    icon: '🧑‍💼',
+    accent: 'rgba(192,132,252,.5)',
+    accentFrom: '#c084fc', accentTo: '#db2777',
+    webHref: 'web_plant_head.html',
+    mobileHref: 'mobile_plant_head.html',
+    tagline: 'Run a 40-minute DMT instead of a 75-minute one — with the data already on screen, not on a wall.',
+    meta: ['Live KPI tracker', 'Approvals queue', 'RCA workflow', 'Present mode'],
+
+    featuresWeb: [
+      'Sticky DMT cockpit header with live counters',
+      'Approvals queue — abnormality, kaizen, 5S, SPL',
+      'KPI tracker dashboard (21-day trend, target vs actual)',
+      'Action log oversight across team',
+      'RCA approval flow with 5-Why review',
+      'Live attendance roster',
+      'Cross-functional ask routing',
+      'Present mode for the daily meeting',
+      'Goal sheet adherence view'
+    ],
+    featuresMobile: [
+      'Priority alerts on home (auto-RCA triggers)',
+      'Approvals queue with one-tap approve/suggest',
+      'Plant KPI cards with target check',
+      'Live DMT board (compact)',
+      '30-day safety calendar',
+      'Action log mobile review',
+      'KPI 21-day trend with sparklines',
+      'Bottom-nav: Home · Approve · Board · KPI · Actions'
+    ],
+    usp: 'The first <b>real-time meeting cockpit</b> for plant heads — pre-meeting prep is zero, mid-meeting decisions auto-log, post-meeting follow-ups auto-route. Approvals on the go from any phone.',
+    problems: [
+      'Plant Head spends 75 min/day reconciling team data',
+      '8+ team members can\'t be tracked in real time',
+      'Manual whiteboard recreation eats prep time',
+      'Decisions made in DMT are not auto-captured for follow-up',
+      'No mobile way to approve abnormalities or actions'
+    ],
+    pitch: 'Your most expensive plant resource — the Plant Head — gets back ~3 productive hours per day. That\'s 720+ hours/year per plant, redirected from data wrangling to actual leadership.',
+    benefits: [
+      ['↓ 47%',  'DMT meeting duration (75 → 40 min)'],
+      ['↓ 5.2 d', 'Action closure cycle time'],
+      ['+3.1×',  'RCA velocity per plant'],
+      ['100%',   'Mobile approval coverage']
+    ]
+  },
+
+  {
+    id: 'compound',
+    name: 'Compound Head',
+    role: 'Multi-Plant Manager · Cross-fn Owner',
+    icon: '🏭',
+    accent: 'rgba(251,146,60,.5)',
+    accentFrom: '#fb923c', accentTo: '#dc2626',
+    webHref: 'web_compound_head.html',
+    mobileHref: 'mobile_compound_head.html',
+    tagline: '10 plants in one view — without leaving your office, and with cross-functional asks pre-routed.',
+    meta: ['Compound DRM', 'Plant drill-down', 'Cross-fn auto-route'],
+
+    featuresWeb: [
+      'Compound Daily Review Meeting (DRM) cockpit',
+      'Plant-wise drill-down across 10 plants',
+      'Cross-functional pending tracker (Stores · Purchase · HR · IT · Logistics)',
+      'Board audit checklist',
+      'Approvals & decision log',
+      'Compound trend engine',
+      'Present mode for daily review',
+      'Auto-routed cross-fn notifications'
+    ],
+    featuresMobile: [
+      'Compound DRM snapshot card',
+      'Plant cards with KPI health bars',
+      'Pending approvals with one-tap approve/suggest',
+      'Cross-functional ask list with due-by colour codes',
+      'Bottom-nav: DRM · Plants · Pending · Cross-fn'
+    ],
+    usp: 'The first <b>compound-level shop-floor view</b> tied to live SAP data, with cross-functional asks (Stores, Purchase, HR, IT) auto-routed to the right person — no more lost WhatsApp messages.',
+    problems: [
+      'Compound Head physically visits each plant for daily reviews',
+      'Cross-functional asks lost in WhatsApp / email threads',
+      'No single view of plant performance across the compound',
+      'Decisions made in DRM not visible to other compounds',
+      'Audit trail lives in personal notebooks'
+    ],
+    pitch: 'Stop the daily plant safari. One screen replaces 10 site visits. Cross-fn asks are auto-routed and SLA-tracked — every Stores, HR, Purchase ask has an owner, due date, and status.',
+    benefits: [
+      ['↓ 90%',  'Inter-plant travel for daily reviews'],
+      ['100%',   'Cross-fn ask accountability'],
+      ['+11 pts', 'Compliance score in 12 months'],
+      ['1 view', 'For 10 plants, live']
+    ]
+  },
+
+  {
+    id: 'mfgops',
+    name: 'Mfg. Ops. Head',
+    role: 'Manufacturing Operations · MAT Weekly',
+    icon: '📈',
+    accent: 'rgba(52,211,153,.5)',
+    accentFrom: '#34d399', accentTo: '#0d9488',
+    webHref: 'web_mfg_ops.html',
+    mobileHref: 'mobile_mfg_ops.html',
+    tagline: 'A 2-day MAT prep collapses to 0 — the deck rolls itself up from live shop-floor data.',
+    meta: ['MAT Weekly', '4 compounds rollup', 'Trend forecast'],
+
+    featuresWeb: [
+      'Weekly MAT meeting cockpit',
+      'Side-by-side compound compare (7 KPIs)',
+      'KPI drill-down with 21-day trend lines',
+      'Cross-compound action tracker',
+      'Trend engine — Q1 FY27 forecast',
+      'RCA library (cross-plant learnings)',
+      'Auto-generated MAT pack PDF',
+      'Present mode for the meeting',
+      'Watchlist with predictive alerts'
+    ],
+    featuresMobile: [
+      'MAT snapshot home with 4 hero KPIs',
+      'Compound performance bars',
+      'Compound-compare drill (4 compounds × 4 KPIs)',
+      '21-day KPI trends with sparklines',
+      'Cross-compound action list with status',
+      'Bottom-nav: MAT · Compare · KPIs · Actions'
+    ],
+    usp: 'India\'s first <b>weekly cross-compound rollup</b> generated automatically from live SAP shop-floor data. Trend forecasts are linear-projected from 12 weeks of DMT data — no analyst required.',
+    problems: [
+      'MAT prep took an analyst 2-3 days every week',
+      'Data scattered across 4 compounds in different formats',
+      'Trends spotted late — only after the meeting',
+      'No way to compare compound A vs B objectively',
+      'Cross-compound decisions don\'t propagate'
+    ],
+    pitch: 'Your weekly MAT pack used to cost 24 analyst hours and was 3 days stale on arrival. Now it\'s zero hours and refreshed every minute — and every compound can see how it stacks up.',
+    benefits: [
+      ['0 hrs',   'MAT prep (was 24 hrs/wk)'],
+      ['₹18.4 Cr', 'Annualised savings identified'],
+      ['Live',    'Cross-compound benchmarking'],
+      ['Q1+',     'Forward-looking trend engine']
+    ]
+  },
+
+  {
+    id: 'be',
+    name: 'Business Excellence',
+    role: 'PCR Audit · Compliance Driver',
+    icon: '🎯',
+    accent: 'rgba(250,204,21,.5)',
+    accentFrom: '#facc15', accentTo: '#ea580c',
+    webHref: 'web_be_head.html',
+    mobileHref: 'mobile_be_head.html',
+    tagline: 'A 3-day photocopy marathon turns into a 4-hour click-through — auditable for every plant, every system.',
+    meta: ['18-system audit', 'PCR Monthly', 'CAPA library'],
+
+    featuresWeb: [
+      'PCR (Process Compliance Review) dashboard',
+      '18-system audit matrix (System / Manual mode, scored)',
+      'Plant scorecards (24 plants)',
+      '12-month compliance trend by compound',
+      'Conduct-PCR step wizard',
+      'CAPA library (cross-plant reusable corrective actions)',
+      '1-click PCR pack PDF export',
+      'Open CAPA & overdue tracker'
+    ],
+    featuresMobile: [
+      'PCR group snapshot card',
+      '18 systems scored with bar visuals',
+      'Plant scorecards (compact)',
+      'Open CAPA tracker with overdue colour coding',
+      'Bottom-nav: PCR · Systems · Plants · CAPA'
+    ],
+    usp: 'World\'s first <b>integrated PCR + DMT compliance loop</b> — every PCR finding auto-creates a tracked CAPA, every CAPA closure auto-updates the audit score. No more spreadsheet juggling.',
+    problems: [
+      'PCR audit was a 3-day photocopy marathon',
+      'CAPAs raised but never tracked to closure',
+      'No standard scoring across plants — auditor bias',
+      '18 systems audited in 18 different formats',
+      'Trend visibility absent — same finding recurs'
+    ],
+    pitch: 'Compliance becomes a daily reality, not a quarterly panic. Group score has climbed 11 points in 12 months because every CAPA has an owner, a deadline, and a visible trend.',
+    benefits: [
+      ['↓ 90%',  'Audit prep effort (3 d → 4 hr)'],
+      ['+11 pts', 'Group compliance score YoY'],
+      ['100%',   'CAPA closure traceability'],
+      ['1-click', 'PCR pack PDF for board']
+    ]
+  },
+
+  {
+    id: 'exec',
+    name: 'Executive · CEO',
+    role: 'Boardroom Overview · ROI Owner',
+    icon: '👑',
+    accent: 'rgba(251,191,36,.5)',
+    accentFrom: '#fcd34d', accentTo: '#ca8a04',
+    webHref: 'web_executive.html',
+    mobileHref: null,
+    tagline: 'The single boardroom view that ties shop floor reality to ₹ on the P&L — and to the next strategic ask.',
+    meta: ['7.8× ROI', '8.4-month payback', '₹18.4 Cr/yr'],
+
+    featuresWeb: [
+      'Boardroom hero with 4 live group-level KPIs',
+      'Live compound status grid (4 compounds, 24 plants)',
+      'ROI business case with saving mix breakdown',
+      'Before/After narrative on transformation',
+      'Top KPI movers (last 21 days)',
+      'AI-generated insights (opportunity · watchlist · pattern)',
+      'Strategic asks panel for board approval',
+      '1-click PDF for board distribution'
+    ],
+    featuresMobile: [
+      '— (Web boardroom view designed for projection screen)'
+    ],
+    usp: 'A <b>live ROI dashboard</b> that translates every shop-floor data point into a P&L line — built specifically for the production CEO who needs to defend / expand the digital programme to the board.',
+    problems: [
+      'CEO has no real-time view of plant health across India',
+      'Production data takes 2-3 weeks to reach the boardroom',
+      'No quantified ROI for digital transformation programmes',
+      'Board asks for "intelligent insights" — gets static slides',
+      'Strategic asks (Phase 2, IoT, vendor sites) lack supporting data'
+    ],
+    pitch: '<b>The story you want to tell the board, told for you, in real time.</b> The DMT Digital Board has already returned ₹18.4 Cr in year one against a ₹2.36 Cr investment — a 7.8× ROI with 8.4-month payback. This view makes that fact unmissable.',
+    benefits: [
+      ['7.8×',     'ROI on ₹2.36 Cr investment'],
+      ['₹18.4 Cr', 'Yr-1 net saving (recurring ₹22 Cr/yr)'],
+      ['8.4 mo',   'Payback (vs. 18-month plan)'],
+      ['86% ↓',    'Lost-time injuries YTD']
+    ]
+  }
+];
+
+const tabStrip = document.getElementById('tab-strip');
+const content = document.getElementById('content');
+
+function readHashPersona(){
+  const h = (location.hash || '').replace('#','').trim();
+  return personas.find(p => p.id === h) ? h : personas[0].id;
+}
+let activeId = readHashPersona();
+window.addEventListener('hashchange', () => { activeId = readHashPersona(); render(); });
+
+function renderTabs(){
+  tabStrip.innerHTML = personas.map(p => `
+    <button class="tab ${activeId===p.id?'active':''}" data-id="${p.id}">
+      <span class="ic">${p.icon}</span>
+      <span>${p.name}</span>
+    </button>`).join('');
+  tabStrip.querySelectorAll('button').forEach(b => b.onclick = () => {
+    activeId = b.dataset.id;
+    history.replaceState(null, '', '#' + activeId);
+    render();
+  });
+}
+
+function renderPersona(p){
+  return `
+    <section class="persona-section active" style="--accent:${p.accent}">
+      <div class="persona-hero">
+        <div class="persona-card-big" style="--accent-from:${p.accentFrom}; --accent-to:${p.accentTo};">
+          <div class="icon">${p.icon}</div>
+          <h2>${p.name}</h2>
+          <div class="sub">${p.role}</div>
+          <div class="cta">
+            <a href="${p.webHref}">🖥️ Web prototype</a>
+            ${p.mobileHref ? `<a href="${p.mobileHref}">📱 Mobile prototype</a>` : ''}
+          </div>
+        </div>
+        <div class="persona-summary">
+          <h2>${p.name}</h2>
+          <div class="role">${p.role}</div>
+          <div class="tagline">${p.tagline}</div>
+          <div class="meta-row">
+            ${p.meta.map(m => `<span class="meta-pill">${m}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card theme-features" style="grid-column: 1 / -1;">
+          <h3><span class="icon-badge">🧰</span> Feature catalog · Web &amp; Mobile</h3>
+          <div class="feature-cols">
+            <div class="feature-col">
+              <h4>🖥️ Web app</h4>
+              <ul>${p.featuresWeb.map(f => `<li>${f}</li>`).join('')}</ul>
+            </div>
+            <div class="feature-col">
+              <h4>📱 Mobile app</h4>
+              <ul>${p.featuresMobile.map(f => `<li>${f}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card theme-usp">
+          <h3><span class="icon-badge">⭐</span> USP for the market</h3>
+          <p class="usp-line">${p.usp}</p>
+        </div>
+
+        <div class="info-card theme-problem">
+          <h3><span class="icon-badge">🩹</span> Problem statement it solves</h3>
+          <ul class="problem-list">
+            ${p.problems.map(prob => `<li>${prob}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="info-card theme-pitch">
+          <h3><span class="icon-badge">🎤</span> Value pitch for the production CEO</h3>
+          <div class="pitch-quote">${p.pitch}</div>
+        </div>
+
+        <div class="info-card theme-benefits">
+          <h3><span class="icon-badge">💹</span> Business benefits</h3>
+          <div class="benefit-row">
+            ${p.benefits.map(b => `
+              <div class="benefit-tile">
+                <div class="num">${b[0]}</div>
+                <div class="lbl">${b[1]}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-cta">
+        <div>
+          <strong>${p.name} prototype</strong>
+          <div style="font-size:13px; color:rgba(255,255,255,.65); margin-top:4px;">Try the working prototype with sample Orion data.</div>
+        </div>
+        <div class="links">
+          <a class="primary" href="${p.webHref}">Open Web prototype →</a>
+          ${p.mobileHref ? `<a href="${p.mobileHref}">Open Mobile prototype →</a>` : ''}
+          <a href="index.html">All personas</a>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function render(){
+  renderTabs();
+  const p = personas.find(x => x.id === activeId);
+  content.innerHTML = renderPersona(p);
+}
+
+render();
+</script>
+</body>
+</html>

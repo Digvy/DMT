@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Plant Head · Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    try { var t = localStorage.getItem("dmt_theme") || "dark"; document.documentElement.setAttribute("data-theme", t); }
+    catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
+  })();
+</script>
+<script src="shared.js"></script>
+<style id="dmt-css"></style>
+<style>
+  html, body { overflow-x:hidden; }
+  .phone-frame {
+    max-width: 430px; margin: 0 auto; min-height: 100vh;
+    background:
+      radial-gradient(900px 600px at -10% 0%, rgba(99,102,241,.35), transparent 55%),
+      radial-gradient(700px 500px at 110% 10%, rgba(236,72,153,.22), transparent 55%),
+      linear-gradient(140deg, #070a1c 0%, #15103a 55%, #0b1023 100%);
+  }
+  .status-bar { display:flex; justify-content:space-between; padding: 10px 18px 4px; font-size:12px; font-weight:600; color:rgba(255,255,255,.85); }
+  .mobile-head { padding: 6px 18px 14px; display:flex; align-items:center; justify-content:space-between; }
+  .screen { padding: 0 16px 120px; }
+  .page { display:none; } .page.active { display:block; }
+  .hscroll { display:flex; gap:10px; overflow-x:auto; padding-bottom: 4px; margin: 0 -16px 14px; padding-left:16px; padding-right:16px; }
+  .hscroll::-webkit-scrollbar { display:none; }
+  .mcard { padding: 16px; border-radius: 16px; margin-bottom: 12px; }
+  .tile { min-width: 120px; padding: 14px 12px; border-radius: 14px; flex-shrink:0; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <div class="status-bar"><span>9:41</span><span>◉ Orion DMT • LTE • 100%</span></div>
+
+  <div class="mobile-head">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <a href="index.html" style="color:inherit; text-decoration:none; font-size:22px;">←</a>
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.55);">Tolagaon · Solvent Plant</div>
+        <div style="font-weight:700; font-size:15px;">Plant Head</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;" id="mobileHeaderRight">
+      <img src="https://i.pravatar.cc/60?img=12" style="width:36px; height:36px; border-radius:50%;" />
+    </div>
+  </div>
+
+  <a href="pitch.html#plant" style="display:flex; align-items:center; justify-content:center; gap:8px; margin: 0 16px 12px; padding: 10px; border-radius:10px; background: linear-gradient(135deg, rgba(251,191,36,.12), rgba(249,115,22,.08)); border:1px solid rgba(251,191,36,.28); color:#fde68a; font-size:12px; font-weight:600; text-decoration:none;">📑 Why us · Pitch · ROI</a>
+
+  <main id="screen-host"></main>
+
+  <nav class="bottom-nav" id="bnav"></nav>
+</div>
+
+<script>
+document.getElementById('dmt-css').textContent = DMT.css;
+document.getElementById('mobileHeaderRight').insertAdjacentHTML('afterbegin', DMT.theme.button({compact:true}));
+
+const host = document.getElementById('screen-host');
+const nav  = document.getElementById('bnav');
+
+const tabs = [
+  { id:'home',      icon:'🏠',  label:'Home'    },
+  { id:'approvals', icon:'✓',   label:'Approve' },
+  { id:'board',     icon:'🎛️', label:'Board'   },
+  { id:'kpi',       icon:'📊',  label:'KPI'     },
+  { id:'action',    icon:'📝',  label:'Actions' }
+];
+
+let active = 'home';
+
+function renderNav(){
+  nav.innerHTML = tabs.map(t => `
+    <button data-id="${t.id}" class="${active===t.id?'active':''}">
+      <span style="font-size:18px;">${t.icon}</span>
+      <span>${t.label}</span>
+    </button>`).join('');
+  nav.querySelectorAll('button').forEach(b => b.onclick = () => { active = b.dataset.id; render(); });
+}
+
+const views = {};
+
+views.home = () => `
+  <div class="screen">
+    <div>
+      <div style="font-size:12px; color:rgba(255,255,255,.6);">DMT Meeting #248 · 24 Apr</div>
+      <h1 style="font-size:26px; font-weight:800;">Good morning, Amit</h1>
+      <p style="font-size:13px; color:rgba(255,255,255,.6);">5 items need your review.</p>
+    </div>
+
+    <div class="hscroll" style="margin-top:16px;">
+      <div class="tile"><div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; font-weight:600;">Attend</div><div style="font-size:22px; font-weight:800;">87.5%</div><div style="font-size:10px; color:#6ee7b7;">7/8</div></div>
+      <div class="tile"><div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; font-weight:600;">KPI ↑</div><div style="font-size:22px; font-weight:800;">6/8</div><div style="font-size:10px; color:#c4b5fd;">improving</div></div>
+      <div class="tile"><div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; font-weight:600;">Safety</div><div style="font-size:22px; font-weight:800;">26</div><div style="font-size:10px; color:#6ee7b7;">zero-days</div></div>
+      <div class="tile"><div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; font-weight:600;">Cross-fn</div><div style="font-size:22px; font-weight:800; color:#fbbf24;">2</div><div style="font-size:10px; color:#fca5a5;">pending</div></div>
+    </div>
+
+    <div class="glass mcard" style="background: linear-gradient(135deg, rgba(239,68,68,.2), rgba(245,158,11,.15));">
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+        <div style="font-weight:700; display:flex; gap:8px; align-items:center;">⚡ Priority alerts</div>
+        <span class="tag tag-red">3</span>
+      </div>
+      <div style="font-size:13px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08);">🔴 <b>OEE</b> below baseline (3d) — auto-RCA triggered</div>
+      <div style="font-size:13px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08);">🟠 <b>Priya Iyer</b> requested alternate today</div>
+      <div style="font-size:13px; padding:8px 0 0;">🟣 <b>2 abnormalities</b> awaiting review</div>
+    </div>
+
+    <div class="glass mcard">
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+        <div style="font-weight:700;">Approvals queue (5)</div>
+        <a data-go="approvals" style="font-size:12px; color:#c084fc; cursor:pointer;">See all →</a>
+      </div>
+      ${[
+        ['⚠️','Abnormality ABN-1041','tag-red'],
+        ['💡','Kaizen KZN-207','tag-purple'],
+        ['🧹','5-S Project #32','tag-green'],
+        ['✅','3 action completions','tag-amber']
+      ].map(([e,t,c]) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06);">
+          <div style="display:flex; gap:10px; align-items:center;"><span style="font-size:18px;">${e}</span><span style="font-size:13px;">${t}</span></div>
+          <button class="chip-btn ${c}" style="padding:4px 10px; border:0;">Review</button>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="glass mcard">
+      <div style="font-weight:700; margin-bottom:10px;">Plant KPIs today</div>
+      ${Object.entries(DMT.kpiSeries).slice(0,4).map(([k,v]) => {
+        const last = v.series[v.series.length-1].value;
+        const ok = last >= v.target * 0.95;
+        return `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05);">
+          <div>
+            <div style="font-size:13px; font-weight:600;">${k.split('(')[0].trim()}</div>
+            <div style="font-size:11px; color:rgba(255,255,255,.5);">T: ${v.target} · B: ${v.base}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;">${last}</div>
+            ${ok ? '<span class="tag tag-green">ok</span>' : '<span class="tag tag-red">below</span>'}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="glass mcard">
+      <div style="font-weight:700; margin-bottom:10px;">DMT elements at a glance</div>
+      <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;">
+        ${[
+          ['⚠️','Abnormality','3','1 open'],
+          ['💡','Kaizen','2','1 WIP'],
+          ['📘','SPL','2','1 WIP'],
+          ['🧹','5-S','2','1 closed'],
+          ['✅','Actions','3','1 open'],
+          ['🔍','RCA','1','WIP']
+        ].map(p => `
+          <div style="padding:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:12px;">
+            <div style="font-size:18px;">${p[0]}</div>
+            <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; font-weight:600; margin-top:4px;">${p[1]}</div>
+            <div style="font-size:20px; font-weight:800;">${p[2]}</div>
+            <div style="font-size:10px; color:rgba(255,255,255,.55);">${p[3]}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>
+`;
+
+function buildApprovalQueue(filter){
+  const tag = (s) => `<span class="tag ${s==='Closed'?'tag-green':s==='Open'?'tag-red':s==='Rejected'?'tag-red':'tag-amber'}">${s}</span>`;
+  const rows = [
+    ...DMT.abnormalities.map(x => ({ ...x, _c:'abnormalities', _kind:'Abnormality' })),
+    ...DMT.kaizens     .map(x => ({ ...x, _c:'kaizens',       _kind:'Kaizen' })),
+    ...DMT.splList     .map(x => ({ ...x, _c:'splList',       _kind:'SPL' })),
+    ...DMT.fiveS       .map(x => ({ ...x, _c:'fiveS',         _kind:'5-S' })),
+    ...DMT.actionLog   .map(x => ({ ...x, _c:'actionLog',     _kind:'Action' })),
+    ...DMT.rcaList     .map(x => ({ ...x, _c:'rcaList',       _kind:'RCA' }))
+  ].filter(r => r.status !== 'Closed' && r.status !== 'Rejected')
+   .filter(r => !filter || r._kind === filter);
+
+  if (rows.length === 0) return '<div class="glass mcard" style="text-align:center; color:rgba(255,255,255,.5);">Nothing pending. 🎉</div>';
+
+  return rows.map(a => `
+    <div class="glass mcard" data-view="${a._c}|${a.id}" style="cursor:pointer;">
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <div style="flex:1;">
+          <div style="font-family:monospace; font-size:10px; color:rgba(255,255,255,.55);">${a.id} · ${a._kind}</div>
+          <div style="font-weight:700; font-size:14px; margin-top:2px;">${a.desc || a.problem || a.what}</div>
+        </div>
+        ${tag(a.status)}
+      </div>
+      <div class="bar-row" style="margin-top:10px;">
+        <div class="bar-wrap"><div class="bar-fill" style="width:${a.completion||0}%"></div></div>
+        <span style="font-size:10px;">${a.completion||0}%</span>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:10px;">
+        <button class="chip-btn" style="flex:1;" data-suggest="${a._c}|${a.id}">Changes</button>
+        <button class="chip-btn" style="flex:1;" data-reject="${a._c}|${a.id}">Reject</button>
+        <button class="btn-primary" style="padding:8px 14px; font-size:12px; flex:1;" data-approve="${a._c}|${a.id}">Approve</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+let approvalFilter = '';
+views.approvals = () => {
+  const all = DMT.abnormalities.concat(DMT.kaizens, DMT.splList, DMT.fiveS, DMT.actionLog, DMT.rcaList).filter(r => r.status !== 'Closed' && r.status !== 'Rejected');
+  return `
+    <div class="screen">
+      <h1 style="font-size:22px; font-weight:800;">Approvals</h1>
+      <p style="font-size:12px; color:rgba(255,255,255,.6);">Tap each to review with steps, before/after, and CAPA.</p>
+      <div class="hscroll" style="margin-top:10px;" id="appr-chips">
+        ${['','Abnormality','Kaizen','SPL','5-S','Action','RCA'].map(t => `<span class="chip-btn ${approvalFilter===t?'chip-active':''}" data-filter="${t}">${t || `All (${all.length})`}</span>`).join('')}
+      </div>
+      <div id="appr-list">${buildApprovalQueue(approvalFilter)}</div>
+    </div>
+  `;
+};
+
+views.board = () => `
+  <div class="screen">
+    <h1 style="font-size:22px; font-weight:800;">Live DMT Board</h1>
+    <p style="font-size:12px; color:rgba(255,255,255,.6);">Consolidated shop-floor view</p>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:14px;">
+      ${[
+        ['👥','Attend','87.5%','7/8'],
+        ['📊','KPI ↑','6/8','75%'],
+        ['🛡️','Safety','26d','zero'],
+        ['🧩','Cross-fn','2','pending']
+      ].map(p => `
+        <div class="glass" style="padding:14px; border-radius:14px;">
+          <div style="display:flex; justify-content:space-between;">
+            <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; font-weight:600;">${p[1]}</div>
+            <div style="font-size:16px;">${p[0]}</div>
+          </div>
+          <div style="font-size:24px; font-weight:800; margin-top:4px;">${p[2]}</div>
+          <div style="font-size:10px; color:rgba(255,255,255,.55);">${p[3]}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="glass mcard" style="margin-top:14px;">
+      <div style="font-weight:700; margin-bottom:10px;">30-day safety calendar</div>
+      <div style="display:grid; grid-template-columns: repeat(10, 1fr); gap:4px;">
+        ${DMT.safetyCalendar.map(d => {
+          const cls = d.code===0 ? 'sc-green' : d.code===1 ? 'sc-amber' : 'sc-red';
+          return `<div class="safety-cell ${cls}" style="width:auto; aspect-ratio:1; font-size:10px;">${new Date(d.date).getDate()}</div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="glass mcard">
+      <div style="font-weight:700; margin-bottom:10px;">DMT elements</div>
+      ${[
+        ['⚠️ Abnormalities','3','1 open · 1 WIP · 1 closed'],
+        ['💡 Kaizen','2','1 WIP · 1 closed'],
+        ['📘 SPL','2','1 WIP · 1 closed'],
+        ['🧹 5-S','2','1 WIP · 1 closed'],
+        ['✅ Actions','3','1 open · 2 WIP'],
+        ['🔍 RCA','1','WIP']
+      ].map(r => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06);">
+          <div style="font-size:13px; font-weight:600;">${r[0]}</div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;">${r[1]}</div>
+            <div style="font-size:10px; color:rgba(255,255,255,.55);">${r[2]}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+`;
+
+views.kpi = () => `
+  <div class="screen">
+    <h1 style="font-size:22px; font-weight:800;">KPI Tracker</h1>
+    <p style="font-size:12px; color:rgba(255,255,255,.6); margin-bottom:12px;">21-day trend with target &amp; baseline.</p>
+    ${Object.entries(DMT.kpiSeries).map(([k,v],i) => {
+      const last = v.series[v.series.length-1].value;
+      const ok = last >= v.target * 0.95;
+      return `<div class="glass mcard">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <div>
+            <div style="font-weight:700; font-size:14px;">${k.split('(')[0].trim()}</div>
+            <div style="font-size:11px; color:rgba(255,255,255,.55);">T ${v.target} · B ${v.base}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:18px; font-weight:800;">${last}</div>
+            ${ok ? '<span class="tag tag-green">on target</span>' : '<span class="tag tag-red">below</span>'}
+          </div>
+        </div>
+        <canvas id="mb-${i}" height="50"></canvas>
+      </div>`;
+    }).join('')}
+  </div>
+`;
+
+views.action = () => `
+  <div class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h1 style="font-size:22px; font-weight:800;">Action Log</h1>
+      <button class="btn-primary" style="padding:8px 14px;" data-form="action">＋</button>
+    </div>
+    <p style="font-size:12px; color:rgba(255,255,255,.6);">All action points across today's DMT.</p>
+    <div class="hscroll" style="margin-top:10px;">
+      <span class="chip-btn chip-active">All</span>
+      <span class="chip-btn">Cross-fn</span>
+      <span class="chip-btn">Open</span>
+      <span class="chip-btn">WIP</span>
+    </div>
+    ${DMT.actionLog.map(a => `
+      <div class="glass mcard" data-view="actionLog|${a.id}" style="cursor:pointer;">
+        <div style="display:flex; justify-content:space-between;">
+          <div>
+            <div style="font-family:monospace; font-size:10px; color:rgba(255,255,255,.55);">${a.id}</div>
+            <div style="font-weight:700; font-size:14px;">${a.problem}</div>
+            <div style="font-size:11px; color:rgba(255,255,255,.6);">${a.resp} · ${a.fn}</div>
+          </div>
+          <span class="tag ${a.status==='Open'?'tag-red':a.status==='Closed'?'tag-green':'tag-amber'}">${a.status}</span>
+        </div>
+        <div class="bar-row" style="margin-top:10px;">
+          <div class="bar-wrap"><div class="bar-fill" style="width:${a.completion}%"></div></div>
+          <span style="font-size:10px;">${a.completion}%</span>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button class="chip-btn" style="flex:1;" data-update="actionLog|${a.id}">Progress</button>
+          <button class="chip-btn" style="flex:1;" data-approve="actionLog|${a.id}">✓ Close</button>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+`;
+
+function drawKPICharts(){
+  Object.entries(DMT.kpiSeries).forEach(([k,v],i) => {
+    const c = document.getElementById('mb-'+i); if(!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.offsetWidth || 380, H = 50;
+    c.width = W*devicePixelRatio; c.height = H*devicePixelRatio;
+    c.style.width = W+'px'; c.style.height = H+'px';
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+    const data = v.series.map(d => d.value);
+    const max = Math.max(...data)*1.05, min = Math.min(...data)*0.95;
+    const step = W / (data.length-1);
+    const grad = ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'rgba(167,139,250,.5)');
+    grad.addColorStop(1,'rgba(167,139,250,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.moveTo(0,H);
+    data.forEach((d,j) => { const x=j*step, y=H-((d-min)/(max-min))*H; ctx.lineTo(x,y); });
+    ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    data.forEach((d,j) => { const x=j*step, y=H-((d-min)/(max-min))*H; j===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+    ctx.stroke();
+  });
+}
+
+function render(){
+  host.innerHTML = views[active]();
+  renderNav();
+
+  // Navigation
+  host.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { active = el.dataset.go; render(); });
+  host.querySelectorAll('[data-toast]').forEach(el => el.onclick = () => DMT.helper.notify(el.dataset.toast));
+
+  // Form opening
+  host.querySelectorAll('[data-form]').forEach(el => el.onclick = () => DMT.actions.create(el.dataset.form, render));
+
+  // Detail view
+  host.querySelectorAll('[data-view]').forEach(el => el.onclick = (e) => {
+    if (e.target.closest('button')) return;
+    const [c, id] = el.dataset.view.split('|');
+    DMT.actions.view(c, id);
+  });
+
+  // Approve / Suggest / Reject
+  host.querySelectorAll('[data-approve]').forEach(el => el.onclick = (e) => {
+    e.stopPropagation();
+    const [c, id] = el.dataset.approve.split('|');
+    DMT.actions.approve(c, id, render);
+  });
+  host.querySelectorAll('[data-suggest]').forEach(el => el.onclick = (e) => {
+    e.stopPropagation();
+    const [c, id] = el.dataset.suggest.split('|');
+    DMT.actions.suggestChanges(c, id, render);
+  });
+  host.querySelectorAll('[data-reject]').forEach(el => el.onclick = (e) => {
+    e.stopPropagation();
+    const [c, id] = el.dataset.reject.split('|');
+    DMT.actions.reject(c, id, render);
+  });
+  host.querySelectorAll('[data-update]').forEach(el => el.onclick = (e) => {
+    e.stopPropagation();
+    const [c, id] = el.dataset.update.split('|');
+    DMT.actions.updateProgress(c, id, render);
+  });
+
+  // Filter chips on approval queue
+  if (active === 'approvals') {
+    host.querySelectorAll('#appr-chips [data-filter]').forEach(c => c.onclick = () => {
+      approvalFilter = c.dataset.filter;
+      render();
+    });
+  }
+
+  window.scrollTo(0,0);
+  if (active === 'kpi') setTimeout(drawKPICharts, 50);
+}
+
+// Live update on data changes
+['abnormalities','kaizens','splList','fiveS','actionLog','rcaList'].forEach(c =>
+  DMT.bus.on(c+':changed', () => render())
+);
+
+render();
+</script>
+</body>
+</html>

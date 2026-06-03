@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mfg. Ops. Head — MAT Weekly • Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    try { var t = localStorage.getItem("dmt_theme") || "dark"; document.documentElement.setAttribute("data-theme", t); }
+    catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
+  })();
+</script>
+<script src="shared.js"></script>
+<style id="dmt-css"></style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+document.getElementById('dmt-css').textContent = DMT.css;
+
+const persona = { name:'Sanjeev Kapoor', role:'Manufacturing Operations Head', avatar:'https://i.pravatar.cc/80?img=53' };
+document.getElementById('root').insertAdjacentHTML('afterbegin',
+  DMT.header({persona, plant:'MAT · 4 Compounds · 24 Plants'}));
+
+const app = document.createElement('div');
+app.style.cssText = 'display:flex; min-height: calc(100vh - 64px);';
+app.innerHTML = `
+  <aside class="glass" style="width:230px; border:0; border-right:1px solid rgba(255,255,255,.08); padding:18px 12px; position:sticky; top:64px; height:calc(100vh - 64px); overflow-y:auto;">
+    <div style="color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:.08em; padding: 8px 10px 6px; font-weight:700">MAT Meeting (Weekly)</div>
+    <nav id="nav1"></nav>
+    <div style="color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:.08em; padding: 18px 10px 6px; font-weight:700">Strategic</div>
+    <nav id="nav2"></nav>
+    <a href="pitch.html#mfgops" style="display:flex; align-items:center; gap:10px; margin: 18px 4px 4px; padding: 10px 12px; border-radius:10px; background: linear-gradient(135deg, rgba(251,191,36,.12), rgba(249,115,22,.08)); border: 1px solid rgba(251,191,36,.28); color:#fde68a; font-size:12px; font-weight:600; text-decoration:none;">📑 <span>Why us · Pitch</span></a>
+  </aside>
+  <main id="main" style="flex:1; padding:24px 28px;"></main>
+`;
+document.getElementById('root').appendChild(app);
+
+const m1 = [
+  {id:'home', icon:'📈', label:'MAT Snapshot'},
+  {id:'compare', icon:'🏭', label:'Compound Compare'},
+  {id:'kpis', icon:'📊', label:'KPI Drill-down'},
+  {id:'actions', icon:'📝', label:'Cross-comp Actions', badge:5}
+];
+const m2 = [
+  {id:'trend', icon:'🔮', label:'Trend Engine'},
+  {id:'rca', icon:'🔍', label:'RCA Library'},
+  {id:'present', icon:'🎥', label:'Present Mode'}
+];
+
+function renderMenu(target, items, active){
+  target.innerHTML = items.map(i => `
+    <button data-id="${i.id}" style="
+      width:100%; display:flex; gap:10px; align-items:center; justify-content:space-between;
+      padding: 10px 12px; margin-bottom: 2px; border-radius: 10px; border:0;
+      background:${active===i.id?'linear-gradient(135deg,rgba(16,185,129,.25),rgba(20,184,166,.2))':'transparent'};
+      color: ${active===i.id?'#fff':'rgba(255,255,255,.75)'}; cursor:pointer; text-align:left; font-weight:${active===i.id?'700':'500'}; font-size:13px;">
+      <span style="display:flex; gap:10px; align-items:center;"><span>${i.icon}</span><span>${i.label}</span></span>
+      ${i.badge ? `<span style="background:#10b981; padding:2px 7px; border-radius:999px; font-size:10px;">${i.badge}</span>` : ''}
+    </button>`).join('');
+}
+
+let active = 'home';
+function paint(){
+  renderMenu(document.getElementById('nav1'), m1, active);
+  renderMenu(document.getElementById('nav2'), m2, active);
+  document.querySelectorAll('#nav1 button, #nav2 button').forEach(b => b.onclick = () => { active = b.dataset.id; paint(); });
+  views[active]();
+}
+
+const views = {};
+
+views.home = () => {
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px;">
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.5); text-transform:uppercase; letter-spacing:.06em; font-weight:600;">Weekly MAT Meeting · Wk 17</div>
+        <h1 style="font-size:28px; font-weight:800;">Manufacturing All-hands <span class="gradient-text">Snapshot</span></h1>
+        <div style="color:rgba(255,255,255,.6); font-size:13px;">20 Apr — 24 Apr 2026 · Compiled Friday 09:00 IST</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" data-act="export">📥 MAT Pack PDF</button>
+        <button class="btn-primary" data-act="present">🎥 Start Meeting</button>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:14px; margin-bottom:22px;">
+      ${[
+        ['Production Planning','94.2%','▲ +3.1 pts','#6ee7b7'],
+        ['OEE','76.8%','▲ +1.4 pts','#6ee7b7'],
+        ['Yield','91.6%','▼ -0.3 pts','#fbbf24'],
+        ['Mfg Cost (₹/MT)','2,287','▲ +₹52','#fca5a5']
+      ].map(k => `
+        <div class="glass" style="padding:18px; border-radius:14px;">
+          <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.05em; font-weight:600;">${k[0]}</div>
+          <div style="font-size:32px; font-weight:800; margin-top:6px;">${k[1]}</div>
+          <div style="font-size:12px; color:${k[3]}; margin-top:4px;">${k[2]} vs Wk 16</div>
+        </div>`).join('')}
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:18px; margin-bottom:22px;">
+      <div class="glass" style="padding:22px; border-radius:16px;">
+        <h3 style="font-size:16px; font-weight:700; margin-bottom:14px;">Compound Performance Index — This Week</h3>
+        ${[
+          ['Tolagaon',91,'10 plants','#f97316'],
+          ['Indamara',87,'10 plants','#06b6d4'],
+          ['Rajpura',84,'1 plant','#a855f7'],
+          ['Muzaffarpur',78,'1 plant','#10b981']
+        ].map(c => `
+          <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <div><span style="font-weight:700;">${c[0]}</span> <span style="color:rgba(255,255,255,.45); font-size:12px;">· ${c[2]}</span></div>
+              <div style="font-weight:700;">${c[1]}/100</div>
+            </div>
+            <div class="bar-wrap" style="height:8px;"><div class="bar-fill" style="width:${c[1]}%; background:${c[3]};"></div></div>
+          </div>`).join('')}
+      </div>
+
+      <div class="glass" style="padding:22px; border-radius:16px;">
+        <h3 style="font-size:16px; font-weight:700; margin-bottom:14px;">Week-over-week Movement</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:rgba(16,185,129,.08); border-left:3px solid #10b981; border-radius:8px;">
+            <span style="font-size:13px;">Compounds with KPI ↑</span><b style="color:#6ee7b7;">3 / 4</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:rgba(245,158,11,.08); border-left:3px solid #f59e0b; border-radius:8px;">
+            <span style="font-size:13px;">Plants on watchlist</span><b style="color:#fbbf24;">5 / 24</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:rgba(168,85,247,.08); border-left:3px solid #a855f7; border-radius:8px;">
+            <span style="font-size:13px;">Kaizen ideas this wk</span><b style="color:#c4b5fd;">+11</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:rgba(99,102,241,.08); border-left:3px solid #6366f1; border-radius:8px;">
+            <span style="font-size:13px;">RCAs raised</span><b>4</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:rgba(236,72,153,.08); border-left:3px solid #ec4899; border-radius:8px;">
+            <span style="font-size:13px;">Cross-comp actions</span><b>5 open</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:22px; border-radius:16px; margin-bottom:22px;">
+      <h3 style="font-size:16px; font-weight:700; margin-bottom:12px;">This Week's MAT Agenda</h3>
+      <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;">
+        ${[
+          ['1','Compound performance review','3 min each × 4'],
+          ['2','Top 5 abnormality themes','5 min'],
+          ['3','Yield decline @ Indamara','8 min'],
+          ['4','Cost spike @ Muzaffarpur — RCA','10 min'],
+          ['5','Cross-compound learnings (Kaizen)','5 min'],
+          ['6','Strategic asks → BE Head','5 min']
+        ].map(a => `
+          <div class="glass" style="padding:12px; border-radius:10px; display:flex; gap:10px;">
+            <div style="width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,#10b981,#059669); display:flex; align-items:center; justify-content:center; font-weight:700;">${a[0]}</div>
+            <div style="flex:1;">
+              <div style="font-weight:600; font-size:13px;">${a[1]}</div>
+              <div style="font-size:11px; color:rgba(255,255,255,.5);">${a[2]}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+};
+
+views.compare = () => {
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <h1 style="font-size:24px; font-weight:800; margin-bottom:14px;">Compound Compare · Side-by-side</h1>
+    <div class="glass" style="padding:0; border-radius:16px; overflow:hidden;">
+      <table class="nice">
+        <thead>
+          <tr><th>KPI</th><th>Tolagaon</th><th>Indamara</th><th>Rajpura</th><th>Muzaffarpur</th><th>Best</th><th>Worst</th></tr>
+        </thead>
+        <tbody>
+          ${[
+            ['Production Adherence',97,93,95,89,'Tolagaon','Muzaffarpur'],
+            ['OEE',79,76,81,72,'Rajpura','Muzaffarpur'],
+            ['Yield',92.4,93.1,91.0,88.6,'Indamara','Muzaffarpur'],
+            ['MTBF (hrs)',132,118,124,98,'Tolagaon','Muzaffarpur'],
+            ['MTTR (hrs)',1.4,1.7,1.2,2.4,'Rajpura','Muzaffarpur'],
+            ['Quality (%)',98.4,97.8,98.0,96.5,'Tolagaon','Muzaffarpur'],
+            ['Cost ₹/MT',2210,2280,2240,2470,'Tolagaon','Muzaffarpur']
+          ].map(r => `<tr>
+            <td><b>${r[0]}</b></td>
+            <td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td>
+            <td>${DMT.helper.statusTag('Closed')} ${r[5]}</td>
+            <td>${DMT.helper.statusTag('Open')} ${r[6]}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="glass" style="padding:18px; border-radius:14px; margin-top:18px;">
+      <h3 style="font-size:14px; font-weight:700; margin-bottom:8px;">⚠ Pattern detected</h3>
+      <p style="font-size:13px; color:rgba(255,255,255,.75); line-height:1.6;">
+        Muzaffarpur is the worst performer on 6 of 7 KPIs. Root cause analysis suggests the plant is operating with 2 fewer maintenance staff vs. peer plants, contributing to high MTTR and low MTBF. Recommend HR action: backfill 2 mech engineers within 3 weeks. Estimated KPI uplift: +6 pts on OEE.
+      </p>
+    </div>
+  `;
+};
+
+views.kpis = () => {
+  const main = document.getElementById('main');
+  const kpis = Object.keys(DMT.kpiSeries);
+  main.innerHTML = `
+    <h1 style="font-size:24px; font-weight:800; margin-bottom:14px;">KPI Drill-down · 21-day View</h1>
+    <div style="display:grid; grid-template-columns: repeat(2,1fr); gap:14px;">
+      ${kpis.map(k => {
+        const s = DMT.kpiSeries[k];
+        const last = s.series[s.series.length-1].value;
+        const first = s.series[0].value;
+        const diff = (last-first).toFixed(1);
+        const goodHigh = !k.toLowerCase().includes('cost') && !k.toLowerCase().includes('downtime') && !k.toLowerCase().includes('mttr');
+        const isGood = goodHigh ? +diff>0 : +diff<0;
+        const path = s.series.map((p,i)=>`${i*9},${50 - (p.value/Math.max(...s.series.map(x=>x.value)))*40}`).join(' ');
+        return `<div class="glass" style="padding:18px; border-radius:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <div style="font-size:12px; color:rgba(255,255,255,.55);">${k}</div>
+              <div style="font-size:24px; font-weight:800; margin-top:4px;">${last}</div>
+              <div style="font-size:11px; color:${isGood?'#6ee7b7':'#fca5a5'};">${(+diff>0?'▲ +':'▼ ')}${diff} vs 21d ago · Target ${s.target}</div>
+            </div>
+            <svg width="200" height="60" style="overflow:visible;">
+              <polyline fill="none" stroke="${isGood?'#6ee7b7':'#fca5a5'}" stroke-width="2" points="${path}" />
+            </svg>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+};
+
+views.actions = () => {
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <h1 style="font-size:24px; font-weight:800; margin-bottom:14px;">Cross-Compound Action Tracker</h1>
+    <div class="glass" style="padding:0; border-radius:16px; overflow:hidden;">
+      <table class="nice">
+        <thead><tr><th>ID</th><th>Issue</th><th>From</th><th>To</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>MAT-118</td><td>Standardize hexane recovery loop across compounds</td><td>Tolagaon</td><td>All</td><td>Mfg Ops</td><td>30-Apr</td><td>${DMT.helper.statusTag('In Progress')}</td></tr>
+          <tr><td>MAT-119</td><td>Backfill 2 maintenance engineers</td><td>Muzaffarpur</td><td>HR</td><td>S. Nair</td><td>15-May</td><td>${DMT.helper.statusTag('Open')}</td></tr>
+          <tr><td>MAT-120</td><td>Roll out RCA quota policy (≥3/month)</td><td>HQ</td><td>All Plants</td><td>BE Head</td><td>05-May</td><td>${DMT.helper.statusTag('In Progress')}</td></tr>
+          <tr><td>MAT-121</td><td>Investigate RM cost spike (palm oil)</td><td>Muzaffarpur</td><td>Purchase</td><td>M. Tiwari</td><td>28-Apr</td><td>${DMT.helper.statusTag('Open')}</td></tr>
+          <tr><td>MAT-122</td><td>Scale Pelletmill die kaizen to other compounds</td><td>Tolagaon</td><td>Indamara/Rajpura</td><td>Compound Heads</td><td>20-May</td><td>${DMT.helper.statusTag('In Progress')}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+};
+
+views.trend = () => {
+  document.getElementById('main').innerHTML = `
+    <h1 style="font-size:24px; font-weight:800; margin-bottom:14px;">Trend Engine · Forecast Q1 FY27</h1>
+    <div class="glass" style="padding:24px; border-radius:16px;">
+      <p style="color:rgba(255,255,255,.7); margin-bottom:14px;">Linear projection based on last 12 weeks of DMT data.</p>
+      <table class="nice">
+        <thead><tr><th>KPI</th><th>Current</th><th>Trajectory</th><th>FY27-Q1 Forecast</th><th>Risk</th></tr></thead>
+        <tbody>
+          <tr><td>OEE</td><td>76.8%</td><td>+0.3%/wk</td><td><b>79.4%</b></td><td>${DMT.helper.statusTag('Closed')}</td></tr>
+          <tr><td>Yield</td><td>91.6%</td><td>-0.05%/wk</td><td><b>91.0%</b></td><td>${DMT.helper.statusTag('In Progress')}</td></tr>
+          <tr><td>Mfg Cost ₹/MT</td><td>2,287</td><td>+₹14/wk</td><td><b>₹2,470</b></td><td>${DMT.helper.statusTag('Open')}</td></tr>
+          <tr><td>Plant Downtime</td><td>2.1 hrs</td><td>-0.1 hrs/wk</td><td><b>1.0 hrs</b></td><td>${DMT.helper.statusTag('Closed')}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+};
+
+views.rca = () => {
+  document.getElementById('main').innerHTML = `
+    <h1 style="font-size:24px; font-weight:800; margin-bottom:14px;">RCA Library · Cross-Plant Learnings</h1>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+      ${DMT.rcaList.concat([
+        {id:'RCA-298',problem:'Yield drop in Fish Feed batching',root:'Moisture probe drift',category:'Calibration',sapNotif:'SAP-771203'},
+        {id:'RCA-301',problem:'Pelletmill die wear early',root:'Hardness spec mismatch',category:'Vendor Spec',sapNotif:'SAP-774908'},
+        {id:'RCA-307',problem:'Hexane vapour leak',root:'Gasket aging',category:'PM Schedule',sapNotif:'SAP-776612'}
+      ]).map(r => `
+        <div class="glass" style="padding:16px; border-radius:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <b>${r.id}</b>
+            <span class="tag tag-purple">${r.category}</span>
+          </div>
+          <div style="font-size:13px; margin-bottom:6px;"><b>Problem:</b> ${r.problem}</div>
+          <div style="font-size:12px; color:rgba(255,255,255,.7);"><b>Root:</b> ${r.root}</div>
+          <div style="font-size:11px; color:rgba(255,255,255,.5); margin-top:6px;">SAP Ref: ${r.sapNotif}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+};
+
+views.present = () => {
+  document.getElementById('main').innerHTML = `
+    <div class="glass-strong" style="padding:60px; border-radius:20px; text-align:center;">
+      <div style="font-size:60px;">🎥</div>
+      <h1 style="font-size:32px; font-weight:800; margin:16px 0 8px;">Present Mode Ready</h1>
+      <p style="color:rgba(255,255,255,.6); margin-bottom:20px;">Auto-generated MAT Wk 17 deck — 14 slides, 6 KPI charts, 4 compound rollups</p>
+      <button class="btn-primary" style="font-size:16px; padding:14px 28px;" data-act="present">▶ Start Presentation</button>
+    </div>
+  `;
+};
+
+// Wire common actions (rebound after each render)
+const _origPaint = paint;
+paint = function(){
+  _origPaint();
+  const main = document.getElementById('main');
+  if (!main) return;
+  main.querySelectorAll('[data-act="present"]').forEach(b => b.onclick = () => { document.body.requestFullscreen && document.body.requestFullscreen().catch(()=>{}); DMT.helper.notify('Present mode active · Esc to exit'); });
+  main.querySelectorAll('[data-act="export"]').forEach(b => b.onclick = () => DMT.helper.notify('MAT Pack exported as PDF'));
+};
+
+paint();
+</script>
+</body>
+</html>

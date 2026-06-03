@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Compound Head · Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    try { var t = localStorage.getItem("dmt_theme") || "dark"; document.documentElement.setAttribute("data-theme", t); }
+    catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
+  })();
+</script>
+<script src="shared.js"></script>
+<style id="dmt-css"></style>
+</head>
+<body class="mobile-safe">
+<div id="root" style="max-width:430px; margin:0 auto;"></div>
+<script>
+document.getElementById('dmt-css').textContent = DMT.css;
+
+const persona = { name:'R. Verma', role:'Compound Head', avatar:'https://i.pravatar.cc/80?img=7' };
+document.getElementById('root').insertAdjacentHTML('afterbegin',
+  DMT.header({persona, plant:'Tolagaon · 10 Plants', device:'mobile'}));
+
+document.getElementById('root').insertAdjacentHTML('beforeend',
+  '<a href="pitch.html#compound" style="display:flex; align-items:center; justify-content:center; gap:8px; margin: 10px 14px 0; padding: 10px; border-radius:10px; background: linear-gradient(135deg, rgba(251,191,36,.12), rgba(249,115,22,.08)); border:1px solid rgba(251,191,36,.28); color:#fde68a; font-size:12px; font-weight:600; text-decoration:none;">📑 Why us · Pitch · ROI</a>');
+
+const main = document.createElement('main');
+main.style.cssText = 'padding: 14px;';
+document.getElementById('root').appendChild(main);
+
+let tab = 'home';
+const tabs = [
+  {id:'home', icon:'🏭', label:'DRM'},
+  {id:'plants', icon:'📍', label:'Plants'},
+  {id:'pending', icon:'⚖️', label:'Pending'},
+  {id:'cross', icon:'🧩', label:'Cross-fn'},
+];
+
+function renderNav(){
+  let nav = document.getElementById('bnav');
+  if (!nav) {
+    nav = document.createElement('div');
+    nav.id = 'bnav';
+    nav.className = 'bottom-nav';
+    document.body.appendChild(nav);
+  }
+  nav.innerHTML = tabs.map(t => `
+    <button data-id="${t.id}" class="${tab===t.id?'active':''}">
+      <span style="font-size:18px;">${t.icon}</span>
+      <span>${t.label}</span>
+    </button>`).join('');
+  nav.querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.id; render(); });
+}
+
+const views = {};
+function render(){
+  views[tab]();
+  renderNav();
+  // Wire toasts and any chip filters
+  main.querySelectorAll('[data-toast]').forEach(b => b.onclick = () => DMT.helper.notify(b.dataset.toast));
+  main.querySelectorAll('.chip-btn').forEach(c => c.onclick = () => {
+    const sib = c.parentElement.querySelectorAll('.chip-btn');
+    sib.forEach(s => s.classList.remove('chip-active'));
+    c.classList.add('chip-active');
+  });
+}
+
+views.home = () => {
+  main.innerHTML = `
+    <div class="glass-strong" style="padding:18px; border-radius:16px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.05em;">Tolagaon Compound · Today</div>
+          <div style="font-size:22px; font-weight:800; margin-top:4px;">Compound DRM</div>
+        </div>
+        <span class="tag tag-green">● Live</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+        <div class="glass" style="padding:12px; border-radius:10px;">
+          <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase;">KPI Health</div>
+          <div style="font-size:24px; font-weight:800; color:#6ee7b7;">91%</div>
+        </div>
+        <div class="glass" style="padding:12px; border-radius:10px;">
+          <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase;">Plants Live</div>
+          <div style="font-size:24px; font-weight:800;">10/10</div>
+        </div>
+        <div class="glass" style="padding:12px; border-radius:10px;">
+          <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase;">Abnormality</div>
+          <div style="font-size:24px; font-weight:800;">4 <span style="font-size:12px; color:#fbbf24;">open</span></div>
+        </div>
+        <div class="glass" style="padding:12px; border-radius:10px;">
+          <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase;">Cross-fn</div>
+          <div style="font-size:24px; font-weight:800; color:#fbbf24;">4</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:16px; border-radius:14px; margin-bottom:14px;">
+      <div style="font-size:13px; font-weight:700; margin-bottom:10px;">📅 Today's DRM @ 11:00</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; padding:8px 10px; background:rgba(99,102,241,.1); border-radius:8px;">
+          <span style="font-size:13px;">Solvent · Yield 86%</span>
+          <span class="tag tag-amber">Watch</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:8px 10px; background:rgba(239,68,68,.1); border-radius:8px;">
+          <span style="font-size:13px;">Refinery · OEE 70%</span>
+          <span class="tag tag-red">Action</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:8px 10px; background:rgba(16,185,129,.1); border-radius:8px;">
+          <span style="font-size:13px;">Feed Plant · Adherence 97%</span>
+          <span class="tag tag-green">On track</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="width:100%; padding:14px;">▶ Start Compound DRM</button>
+  `;
+};
+
+views.plants = () => {
+  main.innerHTML = `
+    <h2 style="font-size:18px; font-weight:700; margin-bottom:12px;">Plant Drill-down</h2>
+    ${DMT.plants.Tolagaon.map((p,i) => {
+      const score = 80 + Math.floor(Math.random()*15);
+      const tag = score>=90?'Closed':score>=80?'In Progress':'Open';
+      return `
+        <div class="glass card-hover" style="padding:14px; border-radius:12px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:700; font-size:14px;">${p}</div>
+              <div style="font-size:11px; color:rgba(255,255,255,.55); margin-top:2px;">KPI Health · ${score}%</div>
+            </div>
+            ${DMT.helper.statusTag(tag)}
+          </div>
+          <div class="bar-wrap" style="height:5px; margin-top:8px;"><div class="bar-fill" style="width:${score}%;"></div></div>
+        </div>`;
+    }).join('')}
+  `;
+};
+
+views.pending = () => {
+  main.innerHTML = `
+    <h2 style="font-size:18px; font-weight:700; margin-bottom:12px;">Pending Approvals</h2>
+    ${[
+      ['ABN-1042','Vacuum pump fluctuation','Refinery'],
+      ['KZN-209','Reduce hexane vapour loss 4%','Solvent'],
+      ['SPL-57','Bagging line lockout procedure','Bagging'],
+      ['RCA-313','OEE drop refinery deodoriser','Refinery'],
+      ['5S-34','Re-layout workshop tools','Maintenance']
+    ].map(p => `
+      <div class="glass" style="padding:14px; border-radius:12px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <b>${p[0]}</b>
+          <span style="font-size:11px; color:rgba(255,255,255,.55);">${p[2]}</span>
+        </div>
+        <div style="font-size:13px; margin-bottom:10px;">${p[1]}</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" data-toast="Approved" style="flex:1; padding:8px; font-size:12px;">✓ Approve</button>
+          <button class="btn-ghost" data-toast="Suggested changes" style="flex:1; padding:8px; font-size:12px;">↻ Suggest</button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+};
+
+views.cross = () => {
+  main.innerHTML = `
+    <h2 style="font-size:18px; font-weight:700; margin-bottom:12px;">Cross-Functional Asks</h2>
+    ${[
+      ['Stores','R. Kulkarni','Diesel spill — install bund','2026-04-26'],
+      ['Purchase','M. Tiwari','Expedite PO #44892','2026-04-25'],
+      ['HR','S. Nair','Backfill maintenance staff','2026-05-15'],
+      ['IT','A. Chatterjee','SAP notification routing fix','2026-04-30']
+    ].map(c => `
+      <div class="glass" style="padding:14px; border-radius:12px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span class="tag tag-blue">${c[0]}</span>
+          <span style="font-size:11px; color:rgba(255,255,255,.55);">Due ${c[3]}</span>
+        </div>
+        <div style="font-weight:600; font-size:13px; margin-top:4px;">${c[2]}</div>
+        <div style="font-size:11px; color:rgba(255,255,255,.55); margin-top:2px;">→ ${c[1]}</div>
+      </div>
+    `).join('')}
+  `;
+};
+
+render();
+</script>
+</body>
+</html>

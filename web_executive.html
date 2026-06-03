@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Executive Boardroom View — DMT Digital Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    try { var t = localStorage.getItem("dmt_theme") || "dark"; document.documentElement.setAttribute("data-theme", t); }
+    catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
+  })();
+</script>
+<script src="shared.js"></script>
+<style id="dmt-css"></style>
+<style>
+  .hero-num { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .hero-num.small { font-size: 32px; }
+  .gold-text {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #fb923c);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .green-text {
+    background: linear-gradient(135deg, #34d399, #10b981);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .pill {
+    display:inline-block; padding: 4px 11px; border-radius: 999px; font-weight:600; font-size:11px;
+  }
+  .heat {
+    width: 100%; aspect-ratio: 1; border-radius: 8px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:11px; color:#fff; cursor:pointer;
+  }
+  .ring {
+    width: 110px; height: 110px; border-radius:50%;
+    background: conic-gradient(var(--c1) 0% var(--p), rgba(255,255,255,.08) var(--p) 100%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ring-inner { width:88px; height:88px; border-radius:50%; background:#0e1129; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+document.getElementById('dmt-css').textContent = DMT.css;
+
+const persona = { name:'A. Rajagopalan', role:'Chief Executive Officer', avatar:'https://i.pravatar.cc/80?img=68' };
+document.getElementById('root').insertAdjacentHTML('afterbegin',
+  DMT.header({persona, plant:'Orion · All Compounds (4) · 24 Plants'}));
+
+const app = document.createElement('main');
+app.style.cssText = 'max-width: 1500px; margin: 0 auto; padding: 28px;';
+document.getElementById('root').appendChild(app);
+
+// ============= HERO ============
+app.insertAdjacentHTML('beforeend', `
+  <div class="glass-strong" style="padding:30px 32px; border-radius:20px; margin-bottom:24px; position:relative; overflow:hidden;">
+    <div style="position:absolute; top:-40px; right:-40px; width:300px; height:300px; background:radial-gradient(circle, rgba(251,191,36,.25), transparent 70%); pointer-events:none;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.6); text-transform:uppercase; letter-spacing:.1em; font-weight:700;">Boardroom · Live · Refreshed 2 min ago</div>
+        <h1 style="font-size:34px; font-weight:800; margin:6px 0 4px;">Production DMT Digital Board <span class="gold-text">— Executive Snapshot</span></h1>
+        <div style="color:rgba(255,255,255,.7); font-size:14px;">Friday, 24 April 2026 · IB Agro Foods · Edible Oil &amp; Feed Manufacturing</div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-ghost" style="font-size:12px;" id="btnExport">📥 Export PDF</button>
+        <button class="btn-primary" style="font-size:12px;" id="btnPresent">🎥 Present Mode</button>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:18px; margin-top:24px;">
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.06em; font-weight:600;">Plants Live</div>
+        <div class="hero-num gold-text">24<span style="font-size:18px; color:rgba(255,255,255,.5); font-weight:500;"> / 24</span></div>
+        <div style="margin-top:6px; font-size:12px; color:#6ee7b7;">● 100% rollout complete</div>
+      </div>
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.06em; font-weight:600;">DMT Compliance</div>
+        <div class="hero-num green-text">94%</div>
+        <div style="margin-top:6px; font-size:12px; color:#6ee7b7;">▲ 21 pts vs Apr 2025</div>
+      </div>
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.06em; font-weight:600;">Annualized Run-rate Saving</div>
+        <div class="hero-num gold-text">₹18.4 Cr</div>
+        <div style="margin-top:6px; font-size:12px; color:#fbbf24;">From Kaizen + Downtime cuts</div>
+      </div>
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.06em; font-weight:600;">Safety — LTIs YTD</div>
+        <div class="hero-num green-text">2<span style="font-size:18px; color:rgba(255,255,255,.5); font-weight:500;"> / 14</span></div>
+        <div style="margin-top:6px; font-size:12px; color:#6ee7b7;">▼ 86% vs FY24-25</div>
+      </div>
+    </div>
+  </div>
+`);
+
+// ============= LIVE COMPOUND STATUS GRID ============
+function compoundCard(name, plants, kpis, abnOpen, kaizenAct, attendance, color){
+  return `
+  <div class="glass card-hover" style="padding:20px; border-radius:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.05em; font-weight:600;">Compound</div>
+        <div style="font-size:20px; font-weight:800; margin-top:2px;">${name}</div>
+      </div>
+      <div style="width:42px; height:42px; border-radius:12px; background:${color}; display:flex; align-items:center; justify-content:center; font-size:20px;">🏭</div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+      <div class="glass" style="padding:10px 12px; border-radius:10px;">
+        <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.04em;">Plants</div>
+        <div style="font-size:22px; font-weight:800;">${plants}</div>
+      </div>
+      <div class="glass" style="padding:10px 12px; border-radius:10px;">
+        <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.04em;">KPI Health</div>
+        <div style="font-size:22px; font-weight:800;" class="${kpis>=80?'green-text':'gold-text'}">${kpis}%</div>
+      </div>
+      <div class="glass" style="padding:10px 12px; border-radius:10px;">
+        <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.04em;">Abnormalities Open</div>
+        <div style="font-size:22px; font-weight:800; color:${abnOpen>5?'#fca5a5':'#6ee7b7'};">${abnOpen}</div>
+      </div>
+      <div class="glass" style="padding:10px 12px; border-radius:10px;">
+        <div style="font-size:10px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.04em;">Kaizen Active</div>
+        <div style="font-size:22px; font-weight:800;">${kaizenAct}</div>
+      </div>
+    </div>
+    <div class="bar-row">
+      <div style="font-size:11px; color:rgba(255,255,255,.55); width:74px;">Attendance</div>
+      ${DMT.helper.progressBar(attendance)}
+      <div style="font-size:13px; font-weight:700; width:42px; text-align:right;">${attendance}%</div>
+    </div>
+  </div>`;
+}
+
+app.insertAdjacentHTML('beforeend', `
+  <div style="display:flex; justify-content:space-between; align-items:center; margin: 6px 4px 14px;">
+    <h2 style="font-size:20px; font-weight:700;">Live Compound Status</h2>
+    <div style="display:flex; gap:8px;">
+      <span class="pill" style="background:rgba(16,185,129,.15); color:#6ee7b7;">● Real-time SAP feed</span>
+    </div>
+  </div>
+  <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:18px; margin-bottom:30px;">
+    ${compoundCard('Tolagaon', 10, 91, 4, 7, 96, 'linear-gradient(135deg,#f97316,#ef4444)')}
+    ${compoundCard('Indamara', 10, 87, 6, 5, 89, 'linear-gradient(135deg,#06b6d4,#3b82f6)')}
+    ${compoundCard('Rajpura', 1, 84, 2, 2, 92, 'linear-gradient(135deg,#a855f7,#ec4899)')}
+    ${compoundCard('Muzaffarpur', 1, 78, 3, 1, 85, 'linear-gradient(135deg,#10b981,#059669)')}
+  </div>
+`);
+
+// ============= ROI BUSINESS CASE ============
+app.insertAdjacentHTML('beforeend', `
+  <div class="glass-strong" style="padding:28px; border-radius:20px; margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:22px;">
+      <div>
+        <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.08em; font-weight:700;">The Business Case</div>
+        <h2 style="font-size:26px; font-weight:800; margin-top:4px;">Why this <span class="gold-text">DMT Digital Board</span> matters</h2>
+      </div>
+      <span class="pill gold-text" style="background:rgba(251,191,36,.15);">FY26 Projection</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:24px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+          <div class="ring" style="--c1:linear-gradient(135deg,#fbbf24,#f59e0b); --p:78%;">
+            <div class="ring-inner">
+              <div style="font-size:22px; font-weight:800;" class="gold-text">7.8x</div>
+              <div style="font-size:9px; color:rgba(255,255,255,.55); margin-top:2px;">ROI</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:13px; color:rgba(255,255,255,.65);">Project payback</div>
+            <div style="font-size:18px; font-weight:700;">8.4 months</div>
+            <div style="font-size:11px; color:#6ee7b7; margin-top:3px;">▲ Better than ₹1.4 Cr capex plan</div>
+          </div>
+        </div>
+        <ul style="font-size:13px; color:rgba(255,255,255,.75); line-height:1.8; padding-left:18px; margin:0;">
+          <li><b>Investment:</b> ₹2.36 Cr (build + 1 yr support)</li>
+          <li><b>Yr-1 Net Saving:</b> ₹18.4 Cr</li>
+          <li><b>Recurring Yr-2+:</b> ₹22 Cr/yr</li>
+        </ul>
+      </div>
+
+      <div>
+        <div style="font-size:13px; font-weight:700; color:rgba(255,255,255,.85); margin-bottom:14px;">Saving Mix (Annual)</div>
+        ${[
+          ['Downtime reduction (-32%)','#6366f1','₹6.8 Cr',37],
+          ['Yield uplift (+1.4%)','#a855f7','₹4.5 Cr',24],
+          ['Kaizen / cost-out','#ec4899','₹3.2 Cr',17],
+          ['Safety incident cost','#f59e0b','₹2.1 Cr',11],
+          ['Audit / paperwork','#10b981','₹1.8 Cr',10]
+        ].map(r => `
+          <div class="bar-row" style="margin-bottom:10px;">
+            <div style="font-size:12px; color:rgba(255,255,255,.7); width:160px;">${r[0]}</div>
+            <div class="bar-wrap" style="height:8px;"><div class="bar-fill" style="width:${r[3]*2.7}%; background:${r[1]};"></div></div>
+            <div style="font-size:12px; font-weight:700; width:62px; text-align:right;">${r[2]}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div>
+        <div style="font-size:13px; font-weight:700; color:rgba(255,255,255,.85); margin-bottom:14px;">Hard Operating Wins</div>
+        <div class="glass" style="padding:14px; border-radius:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between;"><span style="font-size:12px; color:rgba(255,255,255,.7);">DMT meeting time</span><span style="font-weight:700; color:#6ee7b7;">↓ 47%</span></div>
+          <div style="font-size:11px; color:rgba(255,255,255,.5); margin-top:3px;">From 75 min → 40 min/day</div>
+        </div>
+        <div class="glass" style="padding:14px; border-radius:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between;"><span style="font-size:12px; color:rgba(255,255,255,.7);">Action closure cycle</span><span style="font-weight:700; color:#6ee7b7;">↓ 5.2 days</span></div>
+          <div style="font-size:11px; color:rgba(255,255,255,.5); margin-top:3px;">7.1 → 1.9 days mean closure</div>
+        </div>
+        <div class="glass" style="padding:14px; border-radius:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between;"><span style="font-size:12px; color:rgba(255,255,255,.7);">Audit preparation</span><span style="font-weight:700; color:#6ee7b7;">↓ 90%</span></div>
+          <div style="font-size:11px; color:rgba(255,255,255,.5); margin-top:3px;">3 days → 4 hours</div>
+        </div>
+        <div class="glass" style="padding:14px; border-radius:12px;">
+          <div style="display:flex; justify-content:space-between;"><span style="font-size:12px; color:rgba(255,255,255,.7);">Kaizen velocity</span><span style="font-weight:700; color:#fbbf24;">▲ 3.1×</span></div>
+          <div style="font-size:11px; color:rgba(255,255,255,.5); margin-top:3px;">14 → 43 ideas/month</div>
+        </div>
+      </div>
+    </div>
+  </div>
+`);
+
+// ============= BEFORE / AFTER ============
+app.insertAdjacentHTML('beforeend', `
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px; margin-bottom:24px;">
+    <div class="glass" style="padding:22px; border-radius:18px; border-left: 4px solid #ef4444;">
+      <div class="pill" style="background:rgba(239,68,68,.18); color:#fca5a5;">BEFORE — Manual visual board</div>
+      <h3 style="font-size:18px; font-weight:700; margin:10px 0 14px;">The pain we removed</h3>
+      <ul style="font-size:13px; color:rgba(255,255,255,.75); line-height:1.85; padding-left:18px; margin:0;">
+        <li>Whiteboard erased every day → no historical trend</li>
+        <li>5 days for a single RCA — 90% never closed</li>
+        <li>Compound Head visited each plant physically</li>
+        <li>Cross-functional asks lost in WhatsApp groups</li>
+        <li>Audit prep was a 3-day photocopy marathon</li>
+        <li>Kaizen ideas died on sticky notes</li>
+      </ul>
+    </div>
+    <div class="glass" style="padding:22px; border-radius:18px; border-left: 4px solid #10b981;">
+      <div class="pill" style="background:rgba(16,185,129,.18); color:#6ee7b7;">AFTER — DMT Digital Board</div>
+      <h3 style="font-size:18px; font-weight:700; margin:10px 0 14px;">What the board sees today</h3>
+      <ul style="font-size:13px; color:rgba(255,255,255,.75); line-height:1.85; padding-left:18px; margin:0;">
+        <li>Live KPI feed from SAP — every shop floor, every shift</li>
+        <li>Auto-routed actions to Stores, Purchase, HR, IT, Logistics</li>
+        <li>5-Why RCA wizard + auto SAP notification</li>
+        <li>21-day trend lines — every plant, every KPI</li>
+        <li>1-click PCR audit pack (PDF) for Business Excellence</li>
+        <li>Kaizen pipeline visible to CEO with ₹ benefit attached</li>
+      </ul>
+    </div>
+  </div>
+`);
+
+// ============= TOP MOVERS ============
+app.insertAdjacentHTML('beforeend', `
+  <div class="glass-strong" style="padding:24px; border-radius:18px; margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2 style="font-size:20px; font-weight:700;">Top KPI Movers — Last 21 days</h2>
+      <span style="font-size:11px; color:rgba(255,255,255,.55);">All 4 compounds aggregated</span>
+    </div>
+    <table class="nice">
+      <thead>
+        <tr>
+          <th>KPI</th><th>Compound</th><th>Plant</th><th>Target</th><th>Current</th><th>Δ vs 21d ago</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>OEE</b></td><td>Tolagaon</td><td>Refinery</td><td>78%</td><td><b>81%</b></td><td><span style="color:#6ee7b7;">▲ +12%</span></td><td>${DMT.helper.statusTag('Closed')}</td></tr>
+        <tr><td><b>Yield</b></td><td>Indamara</td><td>Fish Feed</td><td>92%</td><td><b>93.4%</b></td><td><span style="color:#6ee7b7;">▲ +1.6%</span></td><td>${DMT.helper.statusTag('Closed')}</td></tr>
+        <tr><td><b>Production Adherence</b></td><td>Tolagaon</td><td>Solvent</td><td>95%</td><td><b>97%</b></td><td><span style="color:#6ee7b7;">▲ +9%</span></td><td>${DMT.helper.statusTag('Closed')}</td></tr>
+        <tr><td><b>MTBF</b></td><td>Indamara</td><td>RB Refinery</td><td>120 hrs</td><td><b>134 hrs</b></td><td><span style="color:#6ee7b7;">▲ +29 hrs</span></td><td>${DMT.helper.statusTag('Closed')}</td></tr>
+        <tr><td><b>Mfg Cost (INR/MT)</b></td><td>Muzaffarpur</td><td>Feed Plant</td><td>₹2,200</td><td><b>₹2,310</b></td><td><span style="color:#fca5a5;">▲ +₹40</span></td><td>${DMT.helper.statusTag('In Progress')}</td></tr>
+        <tr><td><b>Plant Downtime</b></td><td>Rajpura</td><td>Feed Plant</td><td>2 hrs</td><td><b>1.4 hrs</b></td><td><span style="color:#6ee7b7;">▼ -2.1 hrs</span></td><td>${DMT.helper.statusTag('Closed')}</td></tr>
+      </tbody>
+    </table>
+  </div>
+`);
+
+// ============= AI INSIGHTS + STRATEGIC ASKS ============
+app.insertAdjacentHTML('beforeend', `
+  <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:20px; margin-bottom:30px;">
+    <div class="glass-strong" style="padding:24px; border-radius:18px;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a855f7,#ec4899); display:flex; align-items:center; justify-content:center; font-size:18px;">✨</div>
+        <h2 style="font-size:18px; font-weight:700;">AI Insights for the Board</h2>
+        <span class="pill" style="background:rgba(168,85,247,.18); color:#c4b5fd;">Generated 9:42 IST</span>
+      </div>
+      <div class="glass" style="padding:16px; border-radius:12px; margin-bottom:10px; border-left:3px solid #6ee7b7;">
+        <div style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:4px;">▲ OPPORTUNITY</div>
+        <div style="font-size:14px;">If <b>Indamara Shrimp Feed</b> hits its OEE target (78%), incremental EBITDA = <b style="color:#fbbf24;">₹2.4 Cr</b> annually. Currently at 71%.</div>
+      </div>
+      <div class="glass" style="padding:16px; border-radius:12px; margin-bottom:10px; border-left:3px solid #fbbf24;">
+        <div style="font-size:13px; color:#fbbf24; font-weight:700; margin-bottom:4px;">⚠ WATCHLIST</div>
+        <div style="font-size:14px;"><b>Muzaffarpur Feed Plant</b> Mfg Cost has trended up 5 days in a row — suggests RM price spike not yet mitigated. Recommend procurement review.</div>
+      </div>
+      <div class="glass" style="padding:16px; border-radius:12px; border-left:3px solid #93c5fd;">
+        <div style="font-size:13px; color:#93c5fd; font-weight:700; margin-bottom:4px;">⊕ PATTERN</div>
+        <div style="font-size:14px;">Plants that ran <b>≥3 RCAs/month</b> (n=14) show <b style="color:#6ee7b7;">2.1× faster MTBF improvement</b> than peers (n=10). Recommend RCA quota policy.</div>
+      </div>
+    </div>
+
+    <div class="glass-strong" style="padding:24px; border-radius:18px;">
+      <h2 style="font-size:18px; font-weight:700; margin-bottom:14px;">Strategic Asks · For the Board</h2>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="glass" style="padding:14px; border-radius:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="font-size:13px; font-weight:700;">Phase 2 — Quality &amp; Lab Module</span>
+            <span class="pill" style="background:rgba(168,85,247,.18); color:#c4b5fd;">₹40L</span>
+          </div>
+          <div style="font-size:11px; color:rgba(255,255,255,.6);">Add LIMS integration · Yield from current ₹4.5 Cr recurring</div>
+        </div>
+        <div class="glass" style="padding:14px; border-radius:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="font-size:13px; font-weight:700;">Predictive Maintenance Pilot</span>
+            <span class="pill" style="background:rgba(168,85,247,.18); color:#c4b5fd;">₹65L</span>
+          </div>
+          <div style="font-size:11px; color:rgba(255,255,255,.6);">IoT sensors · 2 plants · Estimated breakdown ↓ 40%</div>
+        </div>
+        <div class="glass" style="padding:14px; border-radius:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="font-size:13px; font-weight:700;">Roll-out to Vendor Sites</span>
+            <span class="pill" style="background:rgba(168,85,247,.18); color:#c4b5fd;">₹25L</span>
+          </div>
+          <div style="font-size:11px; color:rgba(255,255,255,.6);">Extend DMT ritual to 6 strategic supplier plants</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <button class="btn-primary" style="width:100%;" id="btnApproveBoard">📅 Approve in Next Board Meeting</button>
+    </div>
+  </div>
+`);
+
+// ============= FOOTER ============
+app.insertAdjacentHTML('beforeend', `
+  <div class="glass" style="padding:18px 22px; border-radius:14px; display:flex; justify-content:space-between; align-items:center;">
+    <div style="font-size:12px; color:rgba(255,255,255,.55);">
+      Source: SAP S/4HANA + DMT Digital Board · Validated by Business Excellence (24 Apr 2026 · 09:30 IST)
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a href="pitch.html#exec" class="btn-ghost" style="font-size:12px; text-decoration:none; background: linear-gradient(135deg, rgba(251,191,36,.18), rgba(249,115,22,.1)); border-color: rgba(251,191,36,.35); color:#fde68a;">📑 Pitch · USP · ROI</a>
+      <a href="web_compound_head.html" class="btn-ghost" style="font-size:12px; text-decoration:none;">Compound View →</a>
+      <a href="web_mfg_ops.html" class="btn-ghost" style="font-size:12px; text-decoration:none;">Mfg Ops View →</a>
+      <a href="index.html" class="btn-ghost" style="font-size:12px; text-decoration:none;">All Personas</a>
+    </div>
+  </div>
+`);
+
+// Wire CEO toolbar buttons
+document.getElementById('btnExport').onclick = () => DMT.helper.notify('Boardroom snapshot exported as PDF');
+document.getElementById('btnPresent').onclick = () => { document.body.requestFullscreen && document.body.requestFullscreen().catch(()=>{}); DMT.helper.notify('Present mode active · Esc to exit'); };
+document.getElementById('btnApproveBoard').onclick = () => DMT.helper.notify('Added to next board agenda · 27 May 2026');
+</script>
+</body>
+</html>

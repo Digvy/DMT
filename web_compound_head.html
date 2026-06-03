@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Compound Head • Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    try { var t = localStorage.getItem("dmt_theme") || "dark"; document.documentElement.setAttribute("data-theme", t); }
+    catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
+  })();
+</script>
+<script src="shared.js"></script>
+<style id="dmt-css"></style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+document.getElementById('dmt-css').textContent = DMT.css;
+
+const persona = { name:'Rakesh Verma', role:'Compound Head • Tolagaon', avatar:'https://i.pravatar.cc/80?img=7' };
+document.getElementById('root').insertAdjacentHTML('afterbegin',
+  DMT.header({persona, plant:'Tolagaon Compound · 10 Plants'}));
+
+const app = document.createElement('div');
+app.style.cssText = 'display:flex; min-height:calc(100vh - 64px);';
+app.innerHTML = `
+  <aside class="glass" style="width:240px; border:0; border-right:1px solid rgba(255,255,255,.08); padding:18px 12px; position:sticky; top:64px; height:calc(100vh - 64px); overflow-y:auto;">
+    <div style="color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:.08em; padding: 8px 10px 6px; font-weight:700">Compound Review (Daily)</div>
+    <nav id="nav"></nav>
+    <div style="color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:.08em; padding: 18px 10px 6px; font-weight:700">Decisions &amp; Audit</div>
+    <nav id="nav2"></nav>
+    <a href="pitch.html#compound" style="display:flex; align-items:center; gap:10px; margin: 18px 4px 4px; padding: 10px 12px; border-radius:10px; background: linear-gradient(135deg, rgba(251,191,36,.12), rgba(249,115,22,.08)); border: 1px solid rgba(251,191,36,.28); color:#fde68a; font-size:12px; font-weight:600; text-decoration:none;">📑 <span>Why us · Pitch</span></a>
+  </aside>
+  <main id="main" style="flex:1; padding:24px 28px;"></main>
+`;
+document.getElementById('root').appendChild(app);
+
+const m1 = [
+  {id:'home', icon:'🏭', label:'Compound DRM'},
+  {id:'plants', icon:'📍', label:'Plant-wise drill-down'},
+  {id:'cross', icon:'🧩', label:'Cross-fn pending', badge:4},
+  {id:'audit', icon:'🔍', label:'Board Audit'},
+];
+const m2 = [
+  {id:'decide', icon:'⚖️', label:'Approvals'},
+  {id:'trend', icon:'📈', label:'Compound Trend'},
+  {id:'meeting', icon:'🎥', label:'Present mode'}
+];
+
+function renderMenu(target, items, active){
+  target.innerHTML = items.map(i => `
+    <button data-id="${i.id}" style="
+      width:100%; display:flex; gap:10px; align-items:center; justify-content:space-between;
+      padding: 10px 12px; margin-bottom: 2px; border-radius: 10px; border:0;
+      background:${active===i.id?'linear-gradient(135deg,rgba(249,115,22,.25),rgba(239,68,68,.2))':'transparent'};
+      color:${active===i.id?'#fff':'rgba(255,255,255,.7)'}; cursor:pointer; font-size: 13px; font-weight:${active===i.id?'600':'500'};
+      border:1px solid ${active===i.id?'rgba(249,115,22,.35)':'transparent'};
+    ">
+      <span style="display:flex; gap:10px; align-items:center;"><span style="font-size:16px">${i.icon}</span>${i.label}</span>
+      ${i.badge?`<span style="background:#ec4899; color:white; font-size:10px; padding:1px 6px; border-radius:999px; font-weight:700;">${i.badge}</span>`:''}
+    </button>
+  `).join('');
+  target.querySelectorAll('button').forEach(b => { b.onclick = () => { state.view = b.dataset.id; redraw(); }; });
+}
+const state = { view:'home' };
+function redraw(){
+  renderMenu(document.getElementById('nav'), m1, state.view);
+  renderMenu(document.getElementById('nav2'), m2, state.view);
+  const main = document.getElementById('main');
+  main.innerHTML = (VIEWS[state.view]||VIEWS.home)();
+  if (VIEWS[state.view+'_after']) VIEWS[state.view+'_after']();
+
+  main.querySelectorAll('[data-act="export"]').forEach(b => b.onclick = () => DMT.helper.notify('Compound DRM exported as PDF'));
+  main.querySelectorAll('[data-act="present"]').forEach(b => b.onclick = () => { document.body.requestFullscreen && document.body.requestFullscreen().catch(()=>{}); DMT.helper.notify('Present mode active · Esc to exit'); });
+  main.querySelectorAll('[data-act="audit"]').forEach(b => b.onclick = () => DMT.helper.notify('KPI quality audit started'));
+  main.querySelectorAll('[data-view]').forEach(el => el.onclick = () => { const [c,id] = el.dataset.view.split('|'); DMT.actions.view(c, id); });
+  main.querySelectorAll('[data-update]').forEach(el => el.onclick = () => { const [c,id] = el.dataset.update.split('|'); DMT.actions.updateProgress(c, id, redraw); });
+  main.querySelectorAll('[data-approve]').forEach(el => el.onclick = () => { const [c,id] = el.dataset.approve.split('|'); DMT.actions.approve(c, id, redraw); });
+}
+
+const VIEWS = {};
+
+// ==================== Compound DRM ====================
+const tolPlants = DMT.plants['Tolagaon'];
+const plantRows = tolPlants.map(p => {
+  const rand = (a,b)=>+(a+Math.random()*(b-a)).toFixed(1);
+  const attn = rand(82, 100);
+  const improved = Math.floor(Math.random()*6 + 2);
+  const total = 8;
+  const score = Math.floor(80 + Math.random()*18);
+  return {
+    plant: p, attn, improved, total,
+    kpiBelow: improved < 6 ? Math.floor(Math.random()*2+1) : 0,
+    actionOpen: Math.floor(Math.random()*4),
+    actionWip: Math.floor(Math.random()*3+1),
+    actionClosed: Math.floor(Math.random()*5+2),
+    crossFn: Math.floor(Math.random()*2),
+    fiveS: Math.floor(Math.random()*4),
+    abn: Math.floor(Math.random()*4),
+    rca: Math.floor(Math.random()*2),
+    kaizen: Math.floor(Math.random()*3),
+    safety: Math.random()<.9 ? '🟢' : (Math.random()<.7?'🟠':'🔴'),
+    apex: (70+Math.random()*28).toFixed(1),
+    score
+  };
+});
+
+VIEWS.home = () => {
+  const totalAttn = (plantRows.reduce((a,b)=>a+b.attn,0)/plantRows.length).toFixed(1);
+  const totalOpen = plantRows.reduce((a,b)=>a+b.actionOpen,0);
+  const totalClosed = plantRows.reduce((a,b)=>a+b.actionClosed,0);
+  const totalCrossFn = plantRows.reduce((a,b)=>a+b.crossFn,0);
+  return `
+  <div style="display:flex; justify-content:space-between; align-items:end; margin-bottom:20px;">
+    <div>
+      <div style="font-size:12px; color:rgba(255,255,255,.5);">Friday · 24 Apr 2026 · Daily Compound Review (DRM)</div>
+      <h1 style="font-size:30px; font-weight:800; margin-top:3px;">Tolagaon Compound <span class="tag tag-green" style="font-size:12px; vertical-align:middle;">● LIVE</span></h1>
+      <p style="color:rgba(255,255,255,.6); font-size:14px;">Consolidated daily view across 10 plants</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-ghost" data-act="export">📥 Export</button>
+      <button class="btn-ghost" data-act="present">🎥 Present</button>
+      <button class="btn-primary" data-act="audit">🎯 Audit KPI quality</button>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:12px; margin-bottom:16px;">
+    ${heroTile('Compound attendance', totalAttn+'%','across 10 plants','📅','#10b981')}
+    ${heroTile('Action pts open', totalOpen, 'need attention', '⚠️', '#f59e0b')}
+    ${heroTile('Action pts closed', totalClosed, 'resolved today', '✅', '#22c55e')}
+    ${heroTile('Cross-fn pending', totalCrossFn, 'escalate to Ops', '🧩', '#ec4899')}
+  </div>
+
+  <div class="glass" style="padding:4px; border-radius:16px; margin-bottom:16px;">
+    <div style="padding:14px 16px 8px; display:flex; justify-content:space-between;">
+      <div>
+        <h3 style="font-weight:700; font-size:16px;">Plant-wise daily DMT summary</h3>
+        <p style="font-size:12px; color:rgba(255,255,255,.55);">Click any row to drill-down into the plant's DMT board</p>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <span class="chip-btn chip-active">Today</span>
+        <span class="chip-btn">7 days</span>
+        <span class="chip-btn">Month</span>
+      </div>
+    </div>
+    <table class="nice">
+      <thead><tr>
+        <th>Plant</th><th>KPI ↑</th><th>Actions</th><th>Cross-fn</th><th>Attend</th>
+        <th>5S</th><th>Abn.</th><th>RCA</th><th>Kaizen</th><th>Safety</th><th>APEX</th><th>Score</th>
+      </tr></thead>
+      <tbody>
+      ${plantRows.map(r=>`
+        <tr onclick="state.view='plants'; redraw();" style="cursor:pointer;">
+          <td><b>${r.plant}</b><div style="font-size:10px; color:rgba(255,255,255,.4);">DMT #${240+Math.floor(Math.random()*10)}</div></td>
+          <td><span class="tag ${r.improved>=6?'tag-green':'tag-amber'}">${r.improved}/${r.total}</span></td>
+          <td>${r.actionOpen}<span style="color:rgba(255,255,255,.4);">/${r.actionWip}/${r.actionClosed}</span></td>
+          <td>${r.crossFn?`<span class="tag tag-red">${r.crossFn}</span>`:'—'}</td>
+          <td>${r.attn}%</td>
+          <td>${r.fiveS}</td>
+          <td>${r.abn}</td>
+          <td>${r.rca}</td>
+          <td>${r.kaizen}</td>
+          <td>${r.safety}</td>
+          <td>${r.apex}%</td>
+          <td><b style="color:${r.score>=85?'#6ee7b7':r.score>=75?'#fbbf24':'#fca5a5'};">${r.score}</b></td>
+        </tr>
+      `).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+    <div class="glass" style="padding:20px; border-radius:16px;">
+      <h3 style="font-weight:700; font-size:15px; margin-bottom:12px;">🧩 Cross-functional action points — escalated to me</h3>
+      ${DMT.actionLog.filter(a=>a.fn==='Stores' || a.fn==='Purchase').concat([
+        {id:'ACT-9044', dmt:'Tolagaon-Refinery', problem:'HR to release 2 operators for night shift', action:'Interview & onboard within 10 days', resp:'S. Nair', fn:'HR', completion:10, status:'Open'},
+        {id:'ACT-9045', dmt:'Tolagaon-Feed', problem:'IT to setup Ethernet in new control room', action:'Quote + purchase + install', resp:'A. Chatterjee', fn:'IT', completion:40, status:'In Progress'}
+      ]).map(a=>`
+        <div class="glass" style="padding:12px; border-radius:10px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between;">
+            <div style="flex:1;"><div style="font-weight:600; font-size:13px;">${a.problem}</div>
+              <div style="font-size:11px; color:rgba(255,255,255,.55); margin-top:2px;">${a.dmt} · ${a.fn} · ${a.resp}</div></div>
+            <span class="tag ${a.status==='Open'?'tag-red':'tag-amber'}">${a.status}</span>
+          </div>
+        </div>
+      `).join('')}
+      <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="DMT.helper.notify('Escalated to Mfg. Ops. Head')">↑ Escalate to Mfg. Ops. Head</button>
+    </div>
+
+    <div class="glass" style="padding:20px; border-radius:16px;">
+      <h3 style="font-weight:700; font-size:15px; margin-bottom:12px;">🎯 KPI Audit (quality of discussion)</h3>
+      <p style="font-size:12px; color:rgba(255,255,255,.55); margin-bottom:10px;">Pick a KPI to audit the graph &amp; the DMT discussion quality.</p>
+      ${Object.keys(DMT.kpiSeries).slice(0,5).map(k=>`
+        <div class="glass" style="padding:10px 12px; border-radius:10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;" class="card-hover">
+          <div style="font-size:13px;">${k}</div>
+          <button class="chip-btn">Audit →</button>
+        </div>
+      `).join('')}
+      <div class="divider"></div>
+      <div style="font-size:12px; color:rgba(255,255,255,.65);">
+        <b>Audit score last 7d:</b> <span class="tag tag-green">87%</span> · discussions on-track
+      </div>
+    </div>
+  </div>`;
+};
+
+function heroTile(label, val, sub, icon, col){
+  return `<div class="glass" style="padding:20px; border-radius:16px; position:relative; overflow:hidden;">
+    <div style="position:absolute; top:-20px; right:-20px; width:80px; height:80px; border-radius:50%; opacity:.2; background:${col};"></div>
+    <div style="display:flex; justify-content:space-between;"><span style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; font-weight:600;">${label}</span><span style="font-size:18px;">${icon}</span></div>
+    <div style="font-size:28px; font-weight:800; margin-top:4px;">${val}</div>
+    <div style="font-size:11px; color:rgba(255,255,255,.55); margin-top:4px;">${sub}</div>
+  </div>`;
+}
+
+// ==================== Plant-wise drill-down ====================
+VIEWS.plants = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Plant-wise drill-down</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:18px;">Randomly audit any plant — open its full DMT board.</p>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:14px;">
+    ${plantRows.map(r=>`
+      <div class="glass card-hover" style="padding:22px; border-radius:16px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
+          <div>
+            <h3 style="font-weight:700; font-size:17px;">${r.plant}</h3>
+            <div style="font-size:11px; color:rgba(255,255,255,.5);">Tolagaon · ${Math.floor(Math.random()*8+3)} DMT members</div>
+          </div>
+          <div style="font-size:32px; font-weight:800; color:${r.score>=85?'#6ee7b7':r.score>=75?'#fbbf24':'#fca5a5'};">${r.score}</div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:8px; font-size:11px;">
+          <div class="glass" style="padding:8px; border-radius:8px; text-align:center;"><div style="color:rgba(255,255,255,.55);">Attend</div><div style="font-weight:700; font-size:14px;">${r.attn}%</div></div>
+          <div class="glass" style="padding:8px; border-radius:8px; text-align:center;"><div style="color:rgba(255,255,255,.55);">KPI ↑</div><div style="font-weight:700; font-size:14px;">${r.improved}/${r.total}</div></div>
+          <div class="glass" style="padding:8px; border-radius:8px; text-align:center;"><div style="color:rgba(255,255,255,.55);">Safety</div><div style="font-size:16px;">${r.safety}</div></div>
+          <div class="glass" style="padding:8px; border-radius:8px; text-align:center;"><div style="color:rgba(255,255,255,.55);">Actions</div><div style="font-weight:700; font-size:14px;">${r.actionOpen + r.actionWip + r.actionClosed}</div></div>
+          <div class="glass" style="padding:8px; border-radius:8px; text-align:center;"><div style="color:rgba(255,255,255,.55);">5S</div><div style="font-weight:700; font-size:14px;">${r.fiveS}</div></div>
+          <div class="glass" style="padding:8px; border-radius:8px; text-align:center;"><div style="color:rgba(255,255,255,.55);">Abn</div><div style="font-weight:700; font-size:14px;">${r.abn}</div></div>
+        </div>
+        <button class="btn-primary" style="width:100%; margin-top:14px; font-size:13px;" onclick="window.location='web_plant_head.html'">Open DMT board →</button>
+      </div>
+    `).join('')}
+  </div>
+`;
+
+// ==================== Cross-functional ====================
+VIEWS.cross = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Cross-functional Action Points</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:20px;">Points raised at plant DMT that couldn't be resolved locally — compound head ownership.</p>
+
+  <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:10px; margin-bottom:16px;">
+    ${DMT.crossFunctions.map(c=>`
+      <div class="glass" style="padding:16px; border-radius:12px; text-align:center;">
+        <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; font-weight:600;">${c.fn}</div>
+        <div style="font-size:22px; font-weight:800; margin-top:4px;">${Math.floor(Math.random()*4)}</div>
+        <div style="font-size:10px; color:rgba(255,255,255,.55);">${c.name}</div>
+      </div>
+    `).join('')}
+  </div>
+
+  <div class="glass" style="border-radius:16px; padding:4px;">
+    <table class="nice">
+      <thead><tr><th>ID</th><th>Plant</th><th>Problem</th><th>Action</th><th>Function</th><th>Responsible</th><th>Progress</th><th>Escalate</th></tr></thead>
+      <tbody>
+      ${DMT.actionLog.concat([
+        {id:'ACT-9044', dmt:'Tolagaon-Refinery', problem:'HR to release 2 operators', action:'Interview & onboard', resp:'S. Nair', fn:'HR', completion:10, status:'Open'},
+        {id:'ACT-9045', dmt:'Tolagaon-Feed', problem:'IT: Ethernet in control room', action:'Quote + install', resp:'A. Chatterjee', fn:'IT', completion:40, status:'In Progress'},
+        {id:'ACT-9046', dmt:'Tolagaon-Solvent', problem:'Logistics: reverse-load scheduling', action:'Consolidate with outbound', resp:'P. Reddy', fn:'Logistics', completion:55, status:'In Progress'}
+      ]).map(a=>`
+        <tr>
+          <td style="font-family:monospace; font-size:11px;">${a.id}</td>
+          <td>${a.dmt}</td>
+          <td><b>${a.problem}</b></td>
+          <td style="color:rgba(255,255,255,.7);">${a.action}</td>
+          <td><span class="tag tag-purple">${a.fn}</span></td>
+          <td>${a.resp}</td>
+          <td style="min-width:120px;"><div class="bar-wrap"><div class="bar-fill" style="width:${a.completion}%"></div></div></td>
+          <td><button class="chip-btn" onclick="DMT.helper.notify('Escalated to Ops Head')">↑ Escalate</button></td>
+        </tr>
+      `).join('')}
+      </tbody>
+    </table>
+  </div>
+`;
+
+// ==================== Audit ====================
+VIEWS.audit = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">DMT Board Audit</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:18px;">Randomly audit any KPI graph or DMT element and check discussion quality.</p>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <h3 style="font-weight:700; margin-bottom:12px;">Audit parameters</h3>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div><label class="label">Plant</label><select class="select">${tolPlants.map(p=>`<option>${p}</option>`).join('')}</select></div>
+        <div><label class="label">Element</label><select class="select"><option>KPI Graphs</option><option>Action Log</option><option>Abnormality</option><option>Kaizen</option><option>RCA</option><option>5S</option></select></div>
+        <div><label class="label">Specific KPI</label><select class="select">${Object.keys(DMT.kpiSeries).map(k=>`<option>${k}</option>`).join('')}</select></div>
+        <button class="btn-primary">Pull data &amp; audit</button>
+      </div>
+    </div>
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <h3 style="font-weight:700; margin-bottom:12px;">Audit checklist</h3>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${[
+          'Was the KPI discussed in today\'s DMT?',
+          'Is data entered on time?',
+          'If below baseline — is attribute captured?',
+          'Is an action point raised?',
+          'Is RCA triggered if persistent?',
+          'Is CAPA evidence attached?',
+          'Is there closure from DMT leader?'
+        ].map((q,i)=>`
+          <label style="display:flex; gap:10px; align-items:center; padding:10px; background:rgba(255,255,255,.04); border-radius:10px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" ${i<4?'checked':''} style="width:18px; height:18px; accent-color:#a855f7;"/>${q}
+          </label>
+        `).join('')}
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div><div style="font-size:11px; color:rgba(255,255,255,.55);">Audit score</div><div style="font-size:24px; font-weight:800;">4 / 7</div></div>
+        <button class="btn-primary" onclick="DMT.helper.notify('Audit submitted · shared with Plant Head')">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass" style="padding:22px; border-radius:16px; margin-top:16px;">
+    <h3 style="font-weight:700; margin-bottom:12px;">Past audits (30 days)</h3>
+    <table class="nice">
+      <thead><tr><th>Date</th><th>Plant</th><th>Element audited</th><th>Auditor</th><th>Score</th><th>Findings</th><th>Action</th></tr></thead>
+      <tbody>
+        ${Array.from({length:10}).map((_,i)=>{
+          const d = new Date(2026,3,24); d.setDate(d.getDate()-i);
+          const plant = tolPlants[Math.floor(Math.random()*tolPlants.length)];
+          const el = ['KPI Graphs','Action Log','Abnormality','Kaizen','RCA','5S'][Math.floor(Math.random()*6)];
+          const sc = Math.floor(4 + Math.random()*4);
+          return `<tr><td>${d.toISOString().slice(0,10)}</td><td>${plant}</td><td>${el}</td><td>R. Verma</td>
+            <td><b style="color:${sc>=6?'#6ee7b7':'#fbbf24'};">${sc}/7</b></td>
+            <td style="font-size:12px; color:rgba(255,255,255,.65);">${sc<5?'Attribute data missing':'Within standards'}</td>
+            <td>${sc<5?'<span class="tag tag-red">Open</span>':'<span class="tag tag-green">Closed</span>'}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+`;
+
+// ==================== Decisions / approvals ====================
+VIEWS.decide = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Compound-level Decisions</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:18px;">Approvals, overrides &amp; empowerment decisions escalated from Plant Heads.</p>
+
+  ${[
+    {title:'Capex ≤ ₹5L — New vapour condensate loop (Kaizen KZN-208)', plant:'Shrimp Feed', by:'Amit S.', amount:'₹4.8L', type:'Capex approval'},
+    {title:'Staff overtime — Batching crew · 3 shifts', plant:'Feed Plant', by:'Shweta B.', amount:'28 hrs', type:'OT approval'},
+    {title:'Goal sheet sign-off — Yield 88→92%', plant:'Solvent', by:'Amit S.', amount:'Q1', type:'Goal approval'},
+    {title:'Alternate DMT member for Priya Iyer', plant:'Solvent', by:'Amit S.', amount:'Today', type:'Team change'}
+  ].map(d=>`
+    <div class="glass" style="padding:20px; border-radius:16px; margin-bottom:12px; display:flex; justify-content:space-between; gap:14px;">
+      <div style="flex:1;">
+        <div style="font-size:11px; color:rgba(255,255,255,.55);">${d.type} · ${d.plant}</div>
+        <div style="font-weight:700; margin-top:4px;">${d.title}</div>
+        <div style="font-size:12px; color:rgba(255,255,255,.55); margin-top:4px;">Requested by <b>${d.by}</b></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; min-width:180px;">
+        <span class="tag tag-amber">${d.amount}</span>
+        <div style="display:flex; gap:6px;">
+          <button class="chip-btn" onclick="DMT.helper.notify('Request declined')">Decline</button>
+          <button class="btn-primary" style="padding:6px 12px; font-size:12px; flex:1;" onclick="DMT.helper.notify('Approved')">Approve</button>
+        </div>
+      </div>
+    </div>
+  `).join('')}
+`;
+
+// ==================== Compound Trend ====================
+VIEWS.trend = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Compound Performance Trend</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:18px;">Roll-up of plant KPIs across all 10 plants in Tolagaon.</p>
+
+  <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:16px;" id="trendCharts"></div>
+`;
+
+VIEWS.trend_after = () => {
+  const host = document.getElementById('trendCharts'); if (!host) return;
+  const entries = Object.entries(DMT.kpiSeries);
+  host.innerHTML = entries.map(([k,v],i) => `
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+        <div><h3 style="font-weight:700; font-size:15px;">${k}</h3>
+          <div style="font-size:11px; color:rgba(255,255,255,.55);">Target ${v.target} · Baseline ${v.base}</div></div>
+        <div style="font-size:22px; font-weight:800;">${v.series[v.series.length-1].value}</div>
+      </div>
+      <canvas id="tc-${i}" height="100"></canvas>
+    </div>
+  `).join('');
+  entries.forEach(([k,v],i)=>{
+    const c = document.getElementById('tc-'+i); const ctx = c.getContext('2d');
+    const W = c.offsetWidth, H = 100;
+    c.width = W*devicePixelRatio; c.height = H*devicePixelRatio;
+    c.style.width = W+'px'; c.style.height = H+'px';
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+    const data = v.series.map(d=>d.value);
+    const max = Math.max(...data)*1.05, min = Math.min(...data)*0.95;
+    const step = W/(data.length-1);
+    const grad = ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'rgba(249,115,22,.5)'); grad.addColorStop(1,'rgba(249,115,22,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.moveTo(0,H);
+    data.forEach((d,j)=>{ const x=j*step, y=H-((d-min)/(max-min))*H; ctx.lineTo(x,y); });
+    ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    data.forEach((d,j)=>{ const x=j*step, y=H-((d-min)/(max-min))*H; j===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+    ctx.stroke();
+  });
+};
+
+// ==================== Present mode ====================
+VIEWS.meeting = () => `
+  <div style="min-height:70vh; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+    <div class="glass" style="padding:48px; border-radius:24px; max-width:900px; text-align:center;">
+      <div style="font-size:60px; margin-bottom:16px;">🎥</div>
+      <h2 style="font-size:36px; font-weight:800; margin-bottom:10px;">Compound review — present mode</h2>
+      <p style="color:rgba(255,255,255,.65); font-size:15px; margin-bottom:24px; max-width:620px; margin-left:auto; margin-right:auto;">One-click full-screen view of the compound dashboard for the morning review. Auto-rotates through each plant and each DMT element.</p>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-bottom:20px;">
+        ${[['⏱️','Auto-rotate','every 45s'],['📊','Deep-dive','any KPI'],['🎯','Audit','live on screen']].map(p=>`
+          <div class="glass" style="padding:16px; border-radius:12px;"><div style="font-size:22px;">${p[0]}</div><div style="font-weight:700; margin-top:4px;">${p[1]}</div><div style="font-size:11px; color:rgba(255,255,255,.55);">${p[2]}</div></div>
+        `).join('')}
+      </div>
+      <button class="btn-primary" style="padding:14px 32px; font-size:16px;" onclick="DMT.helper.notify('Starting present mode (demo)')">▶ Start presentation</button>
+    </div>
+  </div>
+`;
+
+redraw();
+</script>
+</body>
+</html>

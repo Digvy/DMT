@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DMT Member • Web — DMT Digital Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    try { var t = localStorage.getItem("dmt_theme") || "dark"; document.documentElement.setAttribute("data-theme", t); }
+    catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
+  })();
+</script>
+<script src="shared.js"></script>
+<style id="dmt-css"></style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+document.getElementById('dmt-css').textContent = DMT.css;
+
+const persona = { name:'Ravi Kumar', role:'Shift Supervisor • DMT Member', avatar:'https://i.pravatar.cc/80?img=33' };
+
+document.getElementById('root').insertAdjacentHTML('afterbegin',
+  DMT.header({persona, plant:'Tolagaon • Solvent Plant • Bagging'}));
+
+// ================= Layout (sidebar + main) =================
+const app = document.createElement('div');
+app.style.cssText = 'display:flex; min-height:calc(100vh - 64px);';
+app.innerHTML = `
+  <aside class="glass" style="width:240px; border:0; border-right:1px solid rgba(255,255,255,.08); padding:18px 12px; position:sticky; top:64px; height:calc(100vh - 64px); overflow-y:auto;" class="scroll-hide">
+    <div style="color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:.08em; padding: 8px 10px 6px; font-weight:700">Daily Tasks</div>
+    <nav id="nav"></nav>
+    <div style="color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:.08em; padding: 18px 10px 6px; font-weight:700">My Work</div>
+    <nav id="nav2"></nav>
+    <a href="pitch.html#dmt" style="display:flex; align-items:center; gap:10px; margin: 18px 4px 4px; padding: 10px 12px; border-radius:10px; background: linear-gradient(135deg, rgba(251,191,36,.12), rgba(249,115,22,.08)); border: 1px solid rgba(251,191,36,.28); color:#fde68a; font-size:12px; font-weight:600; text-decoration:none;">📑 <span>Why us · Pitch</span></a>
+  </aside>
+  <main id="main" style="flex:1; padding:24px 28px;"></main>
+`;
+document.getElementById('root').appendChild(app);
+
+const menu = [
+  {id:'home',  icon:'🏠', label:'Today'},
+  {id:'team',  icon:'👥', label:'My Team'},
+  {id:'goal',  icon:'🎯', label:'Goal Sheet'},
+  {id:'att',   icon:'📅', label:'Attendance'},
+  {id:'safe',  icon:'🛡️', label:'Safety Calendar'},
+  {id:'abn',   icon:'⚠️', label:'Abnormality'},
+  {id:'kz',    icon:'💡', label:'Kaizen'},
+  {id:'spl',   icon:'📘', label:'Single Point Lesson'},
+  {id:'fs',    icon:'🧹', label:'5-S Project'},
+  {id:'kpi',   icon:'📊', label:'KPI Data Entry'},
+];
+const menu2 = [
+  {id:'myact', icon:'✅', label:'My Action Points'},
+  {id:'rca',   icon:'🔍', label:'RCA I Lead'},
+  {id:'board', icon:'🎛️', label:'Open DMT Board'}
+];
+
+function renderMenu(target, items, active){
+  target.innerHTML = items.map(i => `
+    <button data-id="${i.id}" style="
+      width:100%; display:flex; gap:10px; align-items:center;
+      padding: 10px 12px; margin-bottom: 2px; border-radius: 10px; border:0;
+      background:${active===i.id?'linear-gradient(135deg,rgba(99,102,241,.25),rgba(168,85,247,.2))':'transparent'};
+      color:${active===i.id?'#fff':'rgba(255,255,255,.7)'}; cursor:pointer; font-size: 13px; font-weight:${active===i.id?'600':'500'};
+      border:1px solid ${active===i.id?'rgba(168,85,247,.35)':'transparent'};
+      transition: all .15s;
+    " onmouseover="if(this.dataset.id!=='${active}')this.style.background='rgba(255,255,255,.06)'" onmouseout="if(this.dataset.id!=='${active}')this.style.background='transparent'">
+      <span style="font-size:16px">${i.icon}</span>${i.label}
+    </button>
+  `).join('');
+  target.querySelectorAll('button').forEach(b => {
+    b.onclick = () => { state.view = b.dataset.id; redraw(); };
+  });
+}
+
+const state = { view: 'home' };
+function redraw(){
+  renderMenu(document.getElementById('nav'), menu, state.view);
+  renderMenu(document.getElementById('nav2'), menu2, state.view);
+  const view = VIEWS[state.view] || VIEWS.home;
+  const main = document.getElementById('main');
+  main.innerHTML = view();
+  if (VIEWS[state.view + '_after']) VIEWS[state.view + '_after']();
+
+  // Universal CRUD wiring
+  main.querySelectorAll('[data-view]').forEach(el => el.onclick = () => { const [c,id] = el.dataset.view.split('|'); DMT.actions.view(c, id); });
+  main.querySelectorAll('[data-update]').forEach(el => el.onclick = () => { const [c,id] = el.dataset.update.split('|'); DMT.actions.updateProgress(c, id, redraw); });
+  main.querySelectorAll('[data-approve]').forEach(el => el.onclick = () => { const [c,id] = el.dataset.approve.split('|'); DMT.actions.approve(c, id, redraw); });
+  main.querySelectorAll('[data-delete]').forEach(el => el.onclick = () => { const [c,id] = el.dataset.delete.split('|'); DMT.actions.delete(c, id, redraw); });
+  main.querySelectorAll('[data-create]').forEach(el => el.onclick = () => DMT.actions.create(el.dataset.create, redraw));
+
+  // KPI: save-all wiring (also live save on blur)
+  main.querySelectorAll('[data-kpi-input]').forEach(inp => {
+    inp.onblur = () => DMT.store.add('kpiEntries', { kpi:inp.dataset.kpiInput, value:+inp.value, by:'Ravi Kumar', date:new Date().toISOString().slice(0,10) });
+  });
+  main.querySelectorAll('[data-act="save-kpi"]').forEach(el => el.onclick = () => {
+    let n=0;
+    main.querySelectorAll('[data-kpi-input]').forEach(inp => { DMT.store.add('kpiEntries',{ kpi:inp.dataset.kpiInput, value:+inp.value, by:'Ravi Kumar', date:new Date().toISOString().slice(0,10) }); n++; });
+    DMT.helper.notify(n+' KPI values saved');
+  });
+}
+
+// Re-render on store changes from other tabs/windows
+['abnormalities','kaizens','splList','fiveS','actionLog','rcaList','attendanceLog','kpiEntries','safetyLog'].forEach(c =>
+  DMT.bus.on(c+':changed', () => redraw())
+);
+
+// ==================== VIEWS ====================
+const VIEWS = {};
+
+VIEWS.home = () => `
+  <div style="display:flex; justify-content:space-between; align-items:end; margin-bottom:22px;">
+    <div>
+      <div style="font-size:12px; color:rgba(255,255,255,.5);">Friday, 24 April 2026 • DMT Meeting #248</div>
+      <h1 style="font-size:32px; font-weight:800; margin:4px 0;">Good morning, Ravi <span style="font-size:28px;">👋</span></h1>
+      <p style="color:rgba(255,255,255,.65); max-width:600px; font-size:14px;">You have <b style="color:#fbbf24">3 open tasks</b> and <b style="color:#60a5fa">2 approvals</b> pending from last night's DMT meeting.</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-ghost">📥 Export Today</button>
+      <button class="btn-primary">▶️ Start DMT Meeting</button>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin-bottom:22px;">
+    ${tile('Attendance','87.5%','7 of 8 members', '📅','#10b981')}
+    ${tile('Abnormalities','3','1 open • 1 WIP • 1 closed','⚠️','#f59e0b')}
+    ${tile('Kaizen / SPL','4','3 active, 1 closed','💡','#a855f7')}
+    ${tile('Action Points','3','Assigned to me today','✅','#ec4899')}
+  </div>
+
+  <div style="display:grid; grid-template-columns: 2fr 1fr; gap:16px;">
+    <div class="glass" style="border-radius:16px; padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <h3 style="font-weight:700; font-size:16px;">Live KPI Pulse</h3>
+          <p style="font-size:12px; color:rgba(255,255,255,.55);">Real-time plant performance • 21-day trend</p>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <span class="chip-btn chip-active">Day</span>
+          <span class="chip-btn">Week</span>
+          <span class="chip-btn">Month</span>
+        </div>
+      </div>
+      <canvas id="kpiChart" height="130"></canvas>
+    </div>
+    <div class="glass" style="border-radius:16px; padding:22px;">
+      <h3 style="font-weight:700; font-size:16px; margin-bottom:14px;">Safety Calendar • 30d</h3>
+      <div id="safeCal" style="display:grid; grid-template-columns: repeat(7,1fr); gap:6px;"></div>
+      <div class="divider"></div>
+      <div style="font-size:12px; color:rgba(255,255,255,.7); display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between;"><span>🟢 Zero-accident days</span><b>26</b></div>
+        <div style="display:flex; justify-content:space-between;"><span>🟠 Near miss / minor</span><b>3</b></div>
+        <div style="display:flex; justify-content:space-between;"><span>🔴 Major incident</span><b>1</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass" style="border-radius:16px; padding:22px; margin-top:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="font-weight:700; font-size:16px;">Actions waiting on me</h3>
+      <button class="chip-btn">View all →</button>
+    </div>
+    <table class="nice">
+      <thead><tr><th>ID</th><th>Problem</th><th>Action</th><th>Planned</th><th>Progress</th><th>Status</th></tr></thead>
+      <tbody>
+      ${DMT.actionLog.filter(a=>a.resp==='Deepak Menon' || a.resp==='Ravi Kumar' || a.fn!=='Stores').slice(0,3).map(a=>`
+        <tr>
+          <td style="font-family:monospace; font-size:12px;">${a.id}</td>
+          <td>${a.problem}</td>
+          <td style="color:rgba(255,255,255,.7);">${a.action}</td>
+          <td>${a.start}</td>
+          <td style="min-width:150px;"><div class="bar-row"><div class="bar-wrap"><div class="bar-fill" style="width:${a.completion}%"></div></div><span style="font-size:11px;">${a.completion}%</span></div></td>
+          <td>${tag(a.status)}</td>
+        </tr>
+      `).join('')}
+      </tbody>
+    </table>
+  </div>
+`;
+
+VIEWS.home_after = () => {
+  // Build safety calendar
+  const sc = document.getElementById('safeCal');
+  if (sc) {
+    sc.innerHTML = DMT.safetyCalendar.map(d => {
+      const cls = d.code===0?'sc-green':d.code===1?'sc-amber':'sc-red';
+      const day = new Date(d.date).getDate();
+      return `<div class="safety-cell ${cls}">${day}</div>`;
+    }).join('');
+  }
+  // KPI chart
+  const canvas = document.getElementById('kpiChart');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.offsetWidth; const H = 130;
+    canvas.width = W * devicePixelRatio; canvas.height = H * devicePixelRatio;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+    drawChart(ctx, W, H);
+  }
+};
+
+function drawChart(ctx, W, H){
+  ctx.clearRect(0,0,W,H);
+  const data = DMT.kpiSeries['OEE (%)'].series.map(d=>d.value);
+  const target = DMT.kpiSeries['OEE (%)'].target;
+  const base = DMT.kpiSeries['OEE (%)'].base;
+  const max = 100, min = 50;
+  const step = W / (data.length-1);
+
+  // grid
+  ctx.strokeStyle = 'rgba(255,255,255,.06)';
+  for (let i=0;i<5;i++){
+    ctx.beginPath();
+    const y = (i/4)*H;
+    ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+
+  // target line
+  const ty = H - ((target-min)/(max-min))*H;
+  ctx.strokeStyle = 'rgba(16,185,129,.5)';
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(0,ty); ctx.lineTo(W,ty); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#6ee7b7'; ctx.font='11px sans-serif';
+  ctx.fillText('Target: '+target, 4, ty-4);
+
+  // baseline
+  const by = H - ((base-min)/(max-min))*H;
+  ctx.strokeStyle = 'rgba(239,68,68,.5)';
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(W,by); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#fca5a5';
+  ctx.fillText('Baseline: '+base, 4, by-4);
+
+  // gradient fill
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(168,85,247,.4)');
+  grad.addColorStop(1,'rgba(168,85,247,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0,H);
+  data.forEach((v,i)=>{
+    const x = i*step, y = H - ((v-min)/(max-min))*H;
+    ctx.lineTo(x,y);
+  });
+  ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+
+  // line
+  ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x = i*step, y = H - ((v-min)/(max-min))*H;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // points
+  data.forEach((v,i)=>{
+    const x = i*step, y = H - ((v-min)/(max-min))*H;
+    ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(x,y,2.5,0,7); ctx.fill();
+  });
+}
+
+function tile(label, big, sub, icon, col){
+  return `
+  <div class="glass card-hover" style="padding:20px; border-radius:16px; cursor:pointer; transition:all .2s;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+      <span style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.06em; font-weight:600;">${label}</span>
+      <div style="width:36px; height:36px; border-radius:10px; background:${col}22; border:1px solid ${col}44; display:flex; align-items:center; justify-content:center; font-size:18px;">${icon}</div>
+    </div>
+    <div style="font-size:30px; font-weight:800; line-height:1;">${big}</div>
+    <div style="font-size:11px; color:rgba(255,255,255,.55); margin-top:8px;">${sub}</div>
+  </div>`;
+}
+
+function tag(s){
+  const map = { 'Open':'tag-red', 'In Progress':'tag-amber', 'Closed':'tag-green', 'Changes Suggested':'tag-amber' };
+  return `<span class="tag ${map[s]||'tag-blue'}">${s}</span>`;
+}
+
+// ------- Team view -------
+VIEWS.team = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">My DMT Team</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:24px;">Tolagaon • Solvent Plant — 8 members, led by Amit Sharma (Plant Head)</p>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:14px;">
+    ${DMT.dmtMembers.map(m=>`
+      <div class="glass card-hover" style="padding:18px; border-radius:16px;">
+        <div style="display:flex; gap:12px; align-items:center;">
+          <img src="${m.img}" style="width:52px; height:52px; border-radius:14px; border:2px solid rgba(255,255,255,.1);" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:14px;">${m.name}</div>
+            <div style="font-size:12px; color:rgba(255,255,255,.6);">${m.role}</div>
+            <div style="font-size:10px; color:rgba(255,255,255,.4); font-family:monospace; margin-top:2px;">${m.id} · ${m.fn}</div>
+          </div>
+        </div>
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,.08); display:flex; justify-content:space-between; align-items:center;">
+          <span class="tag tag-purple">${m.resp}</span>
+          <button class="chip-btn" onclick="DMT.helper.notify('Alternate request sent to DMT Leader for approval')">↔ Alternate</button>
+        </div>
+      </div>
+    `).join('')}
+
+    <div class="glass" style="padding:18px; border-radius:16px; border:2px dashed rgba(255,255,255,.15); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:140px; cursor:pointer;" onclick="openModal('addMember')">
+      <div style="font-size:34px;">＋</div>
+      <div style="font-size:13px; color:rgba(255,255,255,.7);">Nominate new member</div>
+      <div style="font-size:11px; color:rgba(255,255,255,.4);">(needs Plant Head approval)</div>
+    </div>
+  </div>
+`;
+
+// ------- Goal Sheet -------
+VIEWS.goal = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Goal Sheet / KPI Finalization</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:20px;">DMT Leader sets targets — mix of specific goals and plant-level KPIs. Approved by Compound Head &amp; Mfg. Ops. Head.</p>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#6366f1,#a855f7); display:flex; align-items:center; justify-content:center;">🎯</div>
+        <div>
+          <div style="font-weight:700;">Specific Goals (5)</div>
+          <div style="font-size:11px; color:rgba(255,255,255,.55);">Problem-specific targets set by DMT</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        ${[
+          ['Reduce die changeover time','32 → 20 min','Deepak M.','Production'],
+          ['Increase Yield','88% → 92%','Priya I.','Quality'],
+          ['Reduce OT','500 → 380 hrs/mo','Shweta B.','Production'],
+          ['Hexane loss reduction','4.1 → 2.5 %','Vikram J.','Maintenance'],
+          ['Production Plan Adherence','82% → 95%','Amit S.','Production']
+        ].map(g=>`
+          <div class="glass" style="padding:12px 14px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="flex:1;">
+              <div style="font-size:13px; font-weight:600;">${g[0]}</div>
+              <div style="font-size:11px; color:rgba(255,255,255,.55);">Owner: ${g[2]} • ${g[3]}</div>
+            </div>
+            <span class="tag tag-purple">${g[1]}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn-ghost" style="width:100%; margin-top:14px;" onclick="openModal('addGoal')">＋ Add specific goal</button>
+    </div>
+
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#ec4899,#f59e0b); display:flex; align-items:center; justify-content:center;">📈</div>
+        <div>
+          <div style="font-weight:700;">Plant-Level KPIs (8)</div>
+          <div style="font-size:11px; color:rgba(255,255,255,.55);">Tracked daily on dashboard</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+      ${Object.entries(DMT.kpiSeries).map(([k,v])=>{
+        const last = v.series[v.series.length-1].value;
+        const improving = last > v.base;
+        return `
+          <div class="glass" style="padding:12px 14px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:13px; font-weight:600;">${k}</div>
+              <div style="font-size:11px; color:rgba(255,255,255,.55);">Base ${v.base} → Target ${v.target}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:15px; font-weight:700;">${last}</div>
+              <div style="font-size:11px; color:${improving?'#6ee7b7':'#fca5a5'};">${improving?'▲':'▼'} vs base</div>
+            </div>
+          </div>`;
+      }).join('')}
+      </div>
+    </div>
+  </div>
+`;
+
+// ------- Attendance -------
+VIEWS.att = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Daily Attendance</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:20px;">Mark your attendance when you arrive at the DMT meeting. Data auto-feeds into the team attendance dashboard.</p>
+
+  <div style="display:grid; grid-template-columns: 1fr 2fr; gap:16px;">
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px;">Your attendance for today</div>
+      <div style="font-size:18px; font-weight:700;">Friday, 24 Apr 2026</div>
+      <div style="font-size:12px; color:rgba(255,255,255,.55);">DMT Meeting #248 • 08:30 AM</div>
+
+      <div style="margin-top:18px; display:flex; flex-direction:column; gap:8px;">
+        ${[['P','Present','🟢'],['A','Absent','🔴'],['L','Leave','🟡'],['S','Sunday / Weekly Off','⚪']].map(([k,l,c])=>`
+          <button class="chip-btn" style="padding:12px; text-align:left; border-radius:12px; font-size:14px;" onclick="markAtt('${k}',event)">
+            ${c} &nbsp; <b>${k}</b> — ${l}
+          </button>
+        `).join('')}
+      </div>
+
+      <div id="attStatus" style="margin-top:14px; font-size:13px;"></div>
+    </div>
+
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
+        <h3 style="font-weight:700; font-size:16px;">Team attendance today</h3>
+        <span class="tag tag-green">87.5% • 7 of 8</span>
+      </div>
+      <table class="nice">
+        <thead><tr><th>Name</th><th>Function</th><th>Status</th><th>Meetings attended</th></tr></thead>
+        <tbody>
+          ${DMT.attendance.map(a=>{
+            const map={'P':'tag-green','A':'tag-red','L':'tag-amber','S':'tag-blue'};
+            return `<tr><td><b>${a.name}</b><div style="font-size:11px; color:rgba(255,255,255,.5); font-family:monospace;">${a.emp}</div></td><td>${a.fn}</td><td><span class="tag ${map[a.status]}">${a.status==='P'?'Present':a.status==='A'?'Absent':a.status==='L'?'Leave':'Off'}</span></td><td>${20+Math.floor(Math.random()*8)} / 30</td></tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+`;
+
+window.markAtt = (v, ev)=>{
+  DMT.store.add('attendanceLog', { emp:'E3102', name:'Ravi Kumar', fn:'Production', date:new Date().toISOString().slice(0,10), status:v });
+  const el = document.getElementById('attStatus');
+  if (el) el.innerHTML = `<span class="tag tag-green">Saved — you marked <b>${v}</b> at ${new Date().toLocaleTimeString()}</span>`;
+  DMT.helper.notify('Attendance recorded for today ('+v+')');
+};
+
+// ------- Safety Calendar -------
+VIEWS.safe = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Safety Calendar</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:20px;">Log today's safety status. Highest code reported across DMT members is shown on the board.</p>
+
+  <div style="display:grid; grid-template-columns: 380px 1fr; gap:16px;">
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <h3 style="font-weight:700; font-size:15px; margin-bottom:14px;">Enter today's safety status</h3>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        ${[
+          [0,'Zero accidents','rgba(16,185,129,.85)','#6ee7b7'],
+          [1,'Near miss / minor accident','rgba(245,158,11,.85)','#fbbf24'],
+          [2,'Major accident','rgba(239,68,68,.85)','#fca5a5']
+        ].map(([k,l,bg,tx])=>`
+          <button onclick="logSafety(${k})" style="padding:14px; border-radius:14px; border:0; cursor:pointer; background:${bg}; color:white; font-size:14px; font-weight:700; text-align:left; display:flex; align-items:center; gap:14px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; font-size:18px;">${k}</div>
+            ${l}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="divider"></div>
+      <div>
+        <label class="label">Incident description (required for code 1 or 2)</label>
+        <textarea class="input" rows="3" placeholder="What happened? Location, time, people involved..."></textarea>
+      </div>
+      <div style="margin-top:10px;">
+        <label class="label">Evidence photograph</label>
+        <div class="input" style="border-style: dashed; padding: 22px; text-align:center; cursor:pointer;">
+          <div style="font-size:22px;">📷</div>
+          <div style="font-size:12px; color:rgba(255,255,255,.5);">Tap to upload or drag image here</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:22px; border-radius:16px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
+        <h3 style="font-weight:700; font-size:15px;">April 2026 — Rolling calendar</h3>
+        <div style="display:flex; gap:10px; font-size:11px;">
+          <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(16,185,129,.8)"></span> Safe</span>
+          <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(245,158,11,.85)"></span> Minor</span>
+          <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(239,68,68,.9)"></span> Major</span>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:8px;">
+        ${DMT.safetyCalendar.map(d=>{
+          const cls = d.code===0?'sc-green':d.code===1?'sc-amber':'sc-red';
+          return `<div class="safety-cell ${cls}" style="width:auto; height:60px; font-size:14px; flex-direction:column;">
+            <span style="font-size:16px; font-weight:800;">${new Date(d.date).getDate()}</span>
+            <span style="font-size:9px; opacity:.8;">CODE ${d.code}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex; gap:14px; font-size:13px;">
+        <div style="flex:1;">
+          <div style="font-size:11px; color:rgba(255,255,255,.55);">Zero-accident days</div>
+          <div style="font-size:24px; font-weight:800; color:#6ee7b7;">26</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:11px; color:rgba(255,255,255,.55);">Minor / Near-miss</div>
+          <div style="font-size:24px; font-weight:800; color:#fbbf24;">3</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:11px; color:rgba(255,255,255,.55);">Major accidents</div>
+          <div style="font-size:24px; font-weight:800; color:#fca5a5;">1</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:11px; color:rgba(255,255,255,.55);">Days since major</div>
+          <div style="font-size:24px; font-weight:800;">19</div>
+        </div>
+      </div>
+    </div>
+  </div>
+`;
+
+window.logSafety = (code)=> {
+  DMT.store.add('safetyLog', { code, date:new Date().toISOString().slice(0,10), by:'Ravi Kumar' });
+  DMT.helper.notify(`Safety code ${code} logged for today · shared with DMT Leader`);
+};
+
+// ------- Abnormality -------
+VIEWS.abn = () => `
+  <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+    <div>
+      <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Abnormality</h1>
+      <p style="color:rgba(255,255,255,.6); max-width:600px;">Record abnormalities observed on the shop floor. Each must include type, corrective actions &amp; planned dates.</p>
+    </div>
+    <button class="btn-primary" onclick="openModal('addAbn')">＋ Log new abnormality</button>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-bottom:14px;">
+    <span class="chip-btn chip-active">All (3)</span>
+    ${DMT.abnormalityTypes.map(t=>`<span class="chip-btn">${t}</span>`).join('')}
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(380px,1fr)); gap:14px;">
+    ${DMT.abnormalities.map(a=>`
+      <div class="glass card-hover" data-view="abnormalities|${a.id}" style="padding:20px; border-radius:16px; cursor:pointer;">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:10px; margin-bottom:10px;">
+          <div>
+            <div style="font-family:monospace; font-size:11px; color:rgba(255,255,255,.55);">${a.id} • ${a.compound}/${a.plant}</div>
+            <div style="font-weight:700; margin-top:3px;">${a.desc}</div>
+          </div>
+          ${tag(a.status)}
+        </div>
+        <div style="display:flex; gap:6px; margin: 8px 0 14px; flex-wrap:wrap;">
+          <span class="tag tag-purple">${a.type}</span>
+          <span class="tag tag-blue">${a.area}</span>
+        </div>
+        <div style="font-size:12px; color:rgba(255,255,255,.7); margin-bottom:8px;"><b>Responsibility:</b> ${a.resp}</div>
+        <div style="font-size:12px; color:rgba(255,255,255,.55); margin-bottom:10px;"><b>Planned:</b> ${a.plannedDate}</div>
+        <div style="background:rgba(0,0,0,.2); padding:10px; border-radius:10px; margin-bottom:10px;">
+          ${a.steps.map((s,i)=>`
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:${i===a.steps.length-1?0:6}px; font-size:12px;">
+              <span style="width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; background:${s.done?'#10b981':'rgba(255,255,255,.15)'};">${s.done?'✓':i+1}</span>
+              <span style="flex:1; ${s.done?'text-decoration:line-through; color:rgba(255,255,255,.5);':''}">${s.text}</span>
+              <span style="font-size:10px; color:rgba(255,255,255,.5);">${s.plan}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="bar-row">
+          <div class="bar-wrap"><div class="bar-fill" style="width:${a.completion}%"></div></div>
+          <span style="font-size:11px;">${a.completion}%</span>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+`;
+
+// ------- Kaizen -------
+VIEWS.kz = () => `
+  <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+    <div>
+      <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Kaizen</h1>
+      <p style="color:rgba(255,255,255,.6);">Record continuous improvements — with financial benefit, before/after photos &amp; team.</p>
+    </div>
+    <button class="btn-primary" onclick="openModal('addKaizen')">＋ Record Kaizen</button>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(2,1fr); gap:14px;">
+    ${DMT.kaizens.map(k=>`
+      <div class="glass card-hover" data-view="kaizens|${k.id}" style="padding:22px; border-radius:16px; cursor:pointer;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+          <div>
+            <div style="font-family:monospace; font-size:11px; color:rgba(255,255,255,.55);">${k.id} • ${k.plant} / ${k.area}</div>
+            <div style="font-weight:700; font-size:16px; margin-top:3px;">${k.problem}</div>
+          </div>
+          ${tag(k.status)}
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin:12px 0;">
+          <div style="background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); padding:40px 10px; border-radius:12px; text-align:center; font-size:11px;">BEFORE 📷</div>
+          <div style="background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.25); padding:40px 10px; border-radius:12px; text-align:center; font-size:11px;">AFTER 📷</div>
+        </div>
+        <div style="font-size:12px; color:rgba(255,255,255,.75);"><b>Action:</b> ${k.action}</div>
+        <div style="font-size:12px; color:#6ee7b7; margin-top:6px;"><b>💰 Benefit:</b> ${k.benefit}</div>
+        <div style="font-size:11px; color:rgba(255,255,255,.5); margin-top:6px;"><b>Team:</b> ${k.team.join(', ')} · led by ${k.by}</div>
+        <div class="bar-row" style="margin-top:12px;">
+          <div class="bar-wrap"><div class="bar-fill" style="width:${k.completion}%"></div></div>
+          <span style="font-size:11px;">${k.completion}%</span>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+`;
+
+// ------- SPL -------
+VIEWS.spl = () => `
+  <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+    <div>
+      <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">Single Point Lesson (SPL)</h1>
+      <p style="color:rgba(255,255,255,.6);">Educate the crowd on a specific 'do / don't' — with Right &amp; Wrong pictures.</p>
+    </div>
+    <button class="btn-primary" onclick="openModal('addSPL')">＋ Create SPL</button>
+  </div>
+  <div style="display:grid; grid-template-columns: repeat(auto-fill,minmax(360px,1fr)); gap:14px;">
+    ${DMT.splList.map(s=>`
+      <div class="glass card-hover" data-view="splList|${s.id}" style="padding:22px; border-radius:16px; cursor:pointer;">
+        <div style="font-family:monospace; font-size:11px; color:rgba(255,255,255,.55);">${s.id}</div>
+        <h3 style="font-weight:700; font-size:17px; margin-top:4px;">${s.what}</h3>
+        <div style="font-size:12px; color:rgba(255,255,255,.65); margin-top:6px;"><b>Why:</b> ${s.why}</div>
+        <div style="margin:14px 0; padding:12px; background:rgba(0,0,0,.2); border-radius:10px; font-size:12px;">
+          <b>How to solve:</b><br>${s.how}
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div style="background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.3); padding:30px 10px; border-radius:12px; text-align:center;">✅<br><span style="font-size:11px;">Right way</span></div>
+          <div style="background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.3); padding:30px 10px; border-radius:12px; text-align:center;">❌<br><span style="font-size:11px;">Wrong way</span></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:14px; font-size:12px;">
+          <span style="color:rgba(255,255,255,.55);">${s.by} · ${s.date}</span>
+          ${tag(s.status)}
+        </div>
+      </div>
+    `).join('')}
+  </div>
+`;
+
+// ------- 5S -------
+VIEWS.fs = () => `
+  <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+    <div>
+      <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">5-S Projects</h1>
+      <p style="color:rgba(255,255,255,.6);">Sort • Set in Order • Shine • Standardize • Sustain</p>
+    </div>
+    <button class="btn-primary" onclick="openModal('add5S')">＋ New 5-S Project</button>
+  </div>
+  <div style="display:grid; grid-template-columns: repeat(5,1fr); gap:10px; margin-bottom:18px;">
+    ${['1S · Sort','2S · Set in Order','3S · Shine','4S · Standardize','5S · Sustain'].map((l,i)=>`
+      <div class="glass" style="padding:14px; border-radius:12px; text-align:center;">
+        <div style="font-size:10px; color:rgba(255,255,255,.55);">${l}</div>
+        <div style="font-size:24px; font-weight:800; margin-top:4px;">${[3,5,2,4,1][i]}</div>
+        <div style="font-size:10px; color:rgba(255,255,255,.5);">active</div>
+      </div>
+    `).join('')}
+  </div>
+  <div style="display:grid; grid-template-columns: repeat(2,1fr); gap:14px;">
+    ${DMT.fiveS.map(p=>`
+      <div class="glass card-hover" style="padding:22px; border-radius:16px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+          <div>
+            <div style="font-family:monospace; font-size:11px; color:rgba(255,255,255,.55);">${p.id} · ${p.plant} / ${p.area}</div>
+            <div style="font-weight:700; font-size:16px; margin-top:3px;">${p.desc}</div>
+          </div>
+          ${tag(p.status)}
+        </div>
+        <span class="tag tag-purple">${p.classification}</span>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin:14px 0;">
+          <div style="background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); padding:30px 10px; border-radius:12px; text-align:center; font-size:11px;">BEFORE</div>
+          <div style="background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.25); padding:30px 10px; border-radius:12px; text-align:center; font-size:11px;">AFTER</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-wrap"><div class="bar-fill" style="width:${p.completion}%"></div></div>
+          <span style="font-size:11px;">${p.completion}%</span>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+`;
+
+// ------- KPI Data Entry -------
+VIEWS.kpi = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">KPI / Goal Daily Data Entry</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:20px;">Enter today's value. If value is below baseline, you must also record the downtime attribute.</p>
+
+  <div class="glass" style="padding:20px; border-radius:16px; margin-bottom:16px;">
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px;">
+      <div><label class="label">Goal / KPI Status Date</label><input type="date" class="input" value="2026-04-24" /></div>
+      <div><label class="label">Compound</label><select class="select"><option>Tolagaon</option></select></div>
+      <div><label class="label">Plant</label><select class="select"><option>Solvent</option></select></div>
+      <div style="display:flex; align-items:end;"><button class="btn-primary" style="width:100%;" data-act="save-kpi">💾 Save all</button></div>
+    </div>
+  </div>
+
+  <div class="glass" style="padding:4px; border-radius:16px;">
+    <table class="nice">
+      <thead><tr>
+        <th>KPI / Goal</th><th>UoM</th><th>Baseline</th><th>Target</th><th>Today's value</th><th>vs Target</th><th>Attribute (if below)</th>
+      </tr></thead>
+      <tbody>
+        ${Object.entries(DMT.kpiSeries).map(([k,v],i)=>{
+          const last = v.series[v.series.length-1].value;
+          const pct = ((last / v.target) * 100).toFixed(0);
+          const ok = last >= v.target * 0.95;
+          const uom = k.match(/\(([^)]+)\)/)?.[1] || '%';
+          return `<tr>
+            <td><b>${k.split('(')[0].trim()}</b></td>
+            <td>${uom}</td>
+            <td>${v.base}</td>
+            <td>${v.target}</td>
+            <td><input class="input" style="max-width:100px;" value="${last}" data-kpi-input="${k}"/></td>
+            <td><span class="tag ${ok?'tag-green':'tag-red'}">${pct}%</span></td>
+            <td>${ok?'—':`<select class="select" style="max-width:220px;"><option>Select reason</option>${[...DMT.plannedDowntime,...DMT.unplannedDowntime].map(d=>`<option>${d}</option>`).join('')}</select>`}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="glass" style="padding:22px; border-radius:16px; margin-top:16px;">
+    <h3 style="font-weight:700; font-size:15px; margin-bottom:12px;">Downtime attribute explorer (month view)</h3>
+    <p style="font-size:12px; color:rgba(255,255,255,.55); margin-bottom:12px;">Heatmap: dark cells = higher downtime. Data auto-fetched from Earned Hour Log.</p>
+    <div style="overflow-x:auto;"><table class="nice" style="min-width:900px;">
+      <thead><tr><th style="min-width:200px;">Reason</th>${Array.from({length:15},(_,i)=>`<th style="padding:10px 4px; text-align:center;">${i+10}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${[...DMT.unplannedDowntime.slice(0,6)].map(r=>`<tr><td>${r}</td>${Array.from({length:15},()=>{const v=Math.random()<.35?(Math.random()*3).toFixed(1):0; const o=v?0.25+v/4:0.04; return `<td style="text-align:center; background:rgba(239,68,68,${o}); font-size:11px;">${v||''}</td>`;}).join('')}</tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+`;
+
+// ------- My Action Points -------
+VIEWS.myact = () => `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">My Action Points</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:20px;">Action items assigned to you from DMT discussions.</p>
+
+  <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-bottom:18px;">
+    <div class="glass" style="padding:18px; border-radius:14px;"><div style="font-size:11px; color:rgba(255,255,255,.55);">Total assigned</div><div style="font-size:30px; font-weight:800;">12</div></div>
+    <div class="glass" style="padding:18px; border-radius:14px;"><div style="font-size:11px; color:rgba(255,255,255,.55);">Completed</div><div style="font-size:30px; font-weight:800; color:#6ee7b7;">7</div></div>
+    <div class="glass" style="padding:18px; border-radius:14px;"><div style="font-size:11px; color:rgba(255,255,255,.55);">Pending</div><div style="font-size:30px; font-weight:800; color:#fbbf24;">5</div></div>
+  </div>
+
+  ${DMT.actionLog.map(a=>`
+    <div class="glass card-hover" style="padding:20px; border-radius:16px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; gap:14px;">
+        <div style="flex:1;">
+          <div style="font-family:monospace; font-size:11px; color:rgba(255,255,255,.55);">${a.id} · ${a.dmt} · ${a.date}</div>
+          <div style="font-weight:700; margin:4px 0;">${a.problem}</div>
+          <div style="font-size:13px; color:rgba(255,255,255,.7);"><b>Action:</b> ${a.action}</div>
+          <div style="font-size:11px; color:rgba(255,255,255,.5); margin-top:6px;">Assigned to ${a.resp} · ${a.fn}</div>
+        </div>
+        <div style="text-align:right;">
+          ${tag(a.status)}
+          <div class="bar-wrap" style="width:160px; margin-top:10px;"><div class="bar-fill" style="width:${a.completion}%;"></div></div>
+          <div style="font-size:11px; margin-top:4px;">${a.completion}%</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="chip-btn" data-view="actionLog|${a.id}">＋ Note / View</button>
+        <button class="chip-btn" data-update="actionLog|${a.id}">Update progress</button>
+        <button class="chip-btn" data-approve="actionLog|${a.id}">✓ Mark complete</button>
+        <button class="chip-btn" data-delete="actionLog|${a.id}">Delete</button>
+      </div>
+    </div>
+  `).join('')}
+`;
+
+// ------- RCA -------
+VIEWS.rca = () => `
+  <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+    <div>
+      <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">RCA (Root Cause Analysis)</h1>
+      <p style="color:rgba(255,255,255,.6);">Auto-triggered when KPIs fall below baseline. 5-Whys + CAPA.</p>
+    </div>
+    <button class="btn-primary" onclick="openModal('addRCA')">＋ Start new RCA</button>
+  </div>
+
+  ${DMT.rcaList.map(r=>`
+    <div class="glass" style="padding:24px; border-radius:16px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between;">
+        <div>
+          <div style="font-family:monospace; font-size:11px; color:rgba(255,255,255,.55);">${r.id} · ${r.date}</div>
+          <h3 style="font-weight:700; font-size:17px; margin-top:4px;">${r.problem}</h3>
+          <div style="font-size:12px; margin-top:6px;"><span class="tag tag-purple">Lead: ${r.lead}</span> <span class="tag tag-blue">Owner: ${r.owner}</span> <span class="tag tag-green">SAP: ${r.sapNotif}</span></div>
+        </div>
+        ${tag(r.status)}
+      </div>
+      <div class="divider"></div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+        <div>
+          <div style="font-size:12px; color:rgba(255,255,255,.55); font-weight:600; margin-bottom:8px;">5-WHYS</div>
+          ${r.whys.map((w,i)=>`<div style="padding:8px 12px; background:rgba(255,255,255,.04); border-left:3px solid ${['#ef4444','#f97316','#eab308','#84cc16','#22c55e'][i]}; margin-bottom:4px; font-size:12px; border-radius:0 8px 8px 0;">${w}</div>`).join('')}
+          <div style="padding:12px; background:rgba(168,85,247,.15); border:1px solid rgba(168,85,247,.35); border-radius:10px; margin-top:10px;"><b>Root cause:</b> ${r.root}</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:rgba(255,255,255,.55); font-weight:600; margin-bottom:8px;">CAPA (Corrective &amp; Preventive Action)</div>
+          ${r.capa.map((c,i)=>`<div style="padding:8px 12px; background:rgba(255,255,255,.04); margin-bottom:4px; font-size:12px; border-radius:8px; display:flex; gap:8px;">
+            <span style="width:18px; height:18px; border-radius:50%; background:${i===2?'rgba(255,255,255,.15)':'#10b981'}; display:flex; align-items:center; justify-content:center; font-size:10px; flex-shrink:0;">${i===2?'○':'✓'}</span> ${c}</div>`).join('')}
+          <div style="margin-top:10px;"><span class="tag tag-blue">Category: ${r.category}</span></div>
+          <div class="bar-row" style="margin-top:12px;"><div class="bar-wrap"><div class="bar-fill" style="width:${r.completion}%"></div></div><span style="font-size:11px;">${r.completion}%</span></div>
+        </div>
+      </div>
+    </div>
+  `).join('')}
+`;
+
+// ------- DMT Board (open/consolidated) -------
+VIEWS.board = () => {
+  const s = DMT.dashboardSnapshot;
+  return `
+  <h1 style="font-size:28px; font-weight:800; margin-bottom:6px;">DMT Visual Board</h1>
+  <p style="color:rgba(255,255,255,.6); margin-bottom:20px;">Live consolidated view for today's meeting — Tolagaon / Solvent Plant</p>
+  <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:12px;">
+    ${tile('Attendance',s.attendance+'%','1 member missing','📅','#10b981')}
+    ${tile('KPI improved',s.kpisImproved+'/'+s.kpisTotal,'vs yesterday','📊','#a855f7')}
+    ${tile('Safety days',s.safetyZero,'zero-accident','🛡️','#22c55e')}
+    ${tile('Cross-fn pending',s.crossFnPending,'escalate to compound head','🧩','#f59e0b')}
+    ${tile('Abnormalities',s.abnOpen+s.abnProgress+s.abnClosed,s.abnOpen+' open / '+s.abnProgress+' wip','⚠️','#f59e0b')}
+    ${tile('Kaizen',s.kzOpen+s.kzProgress+s.kzClosed,s.kzClosed+' closed this month','💡','#ec4899')}
+    ${tile('SPL',s.splOpen+s.splProgress+s.splClosed,s.splProgress+' in progress','📘','#60a5fa')}
+    ${tile('5S',s.fsOpen+s.fsProgress+s.fsClosed,s.fsClosed+' closed','🧹','#14b8a6')}
+  </div>`;
+};
+
+// ==================== MODAL =====================
+// Map "addXxx" types to standard entities for store-backed persistence
+const ENTITY_BY_TYPE = {
+  addAbn:'abnormality', addKaizen:'kaizen', addSPL:'spl', add5S:'fiveS',
+  addRCA:'rca', addAction:'action'
+};
+
+function openModal(type){
+  const entity = ENTITY_BY_TYPE[type];
+  if (entity) { DMT.actions.create(entity, () => redraw()); return; }
+  // Custom (Member nomination, Goal sheet, etc.) — still use the legacy modal but persist via DMT.modal
+  const content = MODAL_CONTENT[type] || '<p>Coming soon</p>';
+  DMT.modal.open({
+    title: '',
+    body: content,
+    save: (data) => {
+      if (type === 'addMember') {
+        DMT.dmtMembers.unshift({ id:'E'+Math.floor(Math.random()*9000+1000),
+          name: data.name || 'New Member', role: data.role || 'Operator',
+          fn: data.fn || 'Production', img: 'https://i.pravatar.cc/80?img='+Math.floor(Math.random()*70),
+          resp: data.resp || 'KPI' });
+        DMT.helper.notify('Member nominated · awaiting Plant Head approval');
+        redraw();
+      } else if (type === 'addGoal') {
+        DMT.helper.notify('Goal added · pending Compound &amp; Mfg Ops approval');
+      } else {
+        DMT.helper.notify('Saved');
+      }
+    }
+  });
+}
+window.openModal = openModal;
+
+const MODAL_CONTENT = {
+  addAbn: `
+    <h3 style="font-weight:700; font-size:20px; margin-bottom:14px;">⚠️ Log abnormality</h3>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+      <div><label class="label">Compound</label><select class="select">${DMT.compounds.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div><label class="label">Plant</label><select class="select"><option>Solvent</option><option>Feed Plant</option><option>Refinery Plant</option></select></div>
+      <div><label class="label">Area</label><select class="select"><option>Bagging</option><option>Intake</option><option>SEP</option></select></div>
+      <div><label class="label">Abnormality type</label><select class="select">${DMT.abnormalityTypes.map(t=>`<option>${t}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Abnormality description</label><textarea class="input" rows="2" placeholder="Describe what you observed..."></textarea></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">Reported by (Emp ID)</label><input class="input" value="E3102 · Ravi Kumar" readonly/></div>
+      <div><label class="label">Reported on</label><input class="input" type="date" value="2026-04-24"/></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Corrective steps (add as many as needed)</label>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <input class="input" placeholder="Step 1 — ..." />
+        <input class="input" placeholder="Step 2 — ..." />
+        <input class="input" placeholder="Step 3 — ..." />
+        <button class="chip-btn" style="width:fit-content;">＋ Add another step</button>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">Responsibility</label><input class="input" placeholder="Start typing employee ID / name..." /></div>
+      <div><label class="label">Planned completion date</label><input class="input" type="date"/></div>
+    </div>
+  `,
+  addKaizen: `
+    <h3 style="font-weight:700; font-size:20px; margin-bottom:14px;">💡 Record Kaizen</h3>
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+      <div><label class="label">Compound</label><select class="select">${DMT.compounds.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div><label class="label">Plant</label><select class="select"><option>Solvent</option><option>Feed Plant</option></select></div>
+      <div><label class="label">Area</label><select class="select"><option>Bagging</option><option>Pelletmill</option></select></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Problem statement</label><textarea class="input" rows="2"></textarea></div>
+    <div style="margin-top:12px;"><label class="label">Action taken (step by step)</label><textarea class="input" rows="3"></textarea></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">Before picture</label><div class="input" style="border-style:dashed; text-align:center; padding:20px;">📷 Upload</div></div>
+      <div><label class="label">After picture</label><div class="input" style="border-style:dashed; text-align:center; padding:20px;">📷 Upload</div></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Results / Financial benefit</label><input class="input" placeholder="e.g. ₹1.2L / month saving" /></div>
+    <div style="margin-top:12px;"><label class="label">Team members</label><input class="input" placeholder="Search &amp; add members..." /></div>
+  `,
+  addSPL: `
+    <h3 style="font-weight:700; font-size:20px; margin-bottom:14px;">📘 Create Single Point Lesson</h3>
+    <div><label class="label">What is the issue</label><input class="input" /></div>
+    <div style="margin-top:12px;"><label class="label">Why is it an issue</label><textarea class="input" rows="2"></textarea></div>
+    <div style="margin-top:12px;"><label class="label">How to solve (steps)</label><textarea class="input" rows="3" placeholder="Step 1 · ...\nStep 2 · ...\nStep 3 · ..."></textarea></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">Right way photo</label><div class="input" style="border-style:dashed; text-align:center; padding:20px;">✅ Upload</div></div>
+      <div><label class="label">Wrong way photo</label><div class="input" style="border-style:dashed; text-align:center; padding:20px;">❌ Upload</div></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Planned completion dates (per step)</label><input class="input" type="date"/></div>
+  `,
+  add5S: `
+    <h3 style="font-weight:700; font-size:20px; margin-bottom:14px;">🧹 New 5-S Project</h3>
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+      <div><label class="label">Compound</label><select class="select">${DMT.compounds.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div><label class="label">Plant</label><select class="select"><option>Solvent</option></select></div>
+      <div><label class="label">Area</label><select class="select"><option>Bagging</option></select></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Classification</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        ${['1S · Sort','2S · Set in Order','3S · Shine','4S · Standardize','5S · Sustain'].map(c=>`<span class="chip-btn">${c}</span>`).join('')}
+      </div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Description of 5S project</label><textarea class="input" rows="2"></textarea></div>
+    <div style="margin-top:12px;"><label class="label">Action taken</label><textarea class="input" rows="3"></textarea></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">Before picture</label><div class="input" style="border-style:dashed; text-align:center; padding:20px;">📷</div></div>
+      <div><label class="label">After picture</label><div class="input" style="border-style:dashed; text-align:center; padding:20px;">📷</div></div>
+    </div>
+  `,
+  addGoal: `
+    <h3 style="font-weight:700; font-size:20px; margin-bottom:14px;">🎯 Add specific goal</h3>
+    <div><label class="label">Goal name</label><select class="select">${DMT.specificGoals.map(g=>`<option>${g}</option>`).join('')}</select></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">Function</label><select class="select"><option>Production</option><option>Maintenance</option><option>Quality</option></select></div>
+      <div><label class="label">UoM</label><input class="input" placeholder="%, kg, min..."/></div>
+      <div><label class="label">Target</label><input class="input"/></div>
+      <div><label class="label">Baseline</label><input class="input"/></div>
+      <div><label class="label">Start date</label><input class="input" type="date"/></div>
+      <div><label class="label">End date</label><input class="input" type="date"/></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Remarks</label><textarea class="input" rows="2"></textarea></div>
+  `,
+  addMember: `
+    <h3 style="font-weight:700; font-size:20px; margin-bottom:14px;">👥 Nominate DMT member</h3>
+    <div><label class="label">Employee ID (searchable)</label><input class="input" placeholder="Type to search..." /></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">Name (auto)</label><input class="input" readonly value="(auto from Employee DB)"/></div>
+      <div><label class="label">Department (auto)</label><input class="input" readonly value="(auto)"/></div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">Responsibility</label><select class="select"><option>Goal Sheet</option><option>Attendance</option><option>Safety</option><option>Abnormality</option><option>Kaizen</option><option>SPL</option><option>5S</option><option>KPI</option><option>Action Log</option><option>RCA</option></select></div>
+      <div><label class="label">Frequency</label><select class="select"><option>Daily</option><option>Weekly</option><option>Fortnight</option><option>Monthly</option></select></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Member photo</label><div class="input" style="border-style:dashed; text-align:center; padding:20px;">📷</div></div>
+  `,
+  addRCA: `
+    <h3 style="font-weight:700; font-size:20px; margin-bottom:14px;">🔍 Start RCA</h3>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+      <div><label class="label">RCA date</label><input class="input" type="date" value="2026-04-24"/></div>
+      <div><label class="label">RCA owner (auto)</label><input class="input" value="Amit Sharma" readonly/></div>
+      <div><label class="label">RCA lead</label><input class="input" placeholder="Search employee..."/></div>
+      <div><label class="label">Function</label><select class="select">${DMT.crossFunctions.map(c=>`<option>${c.fn}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Brief description of problem</label><textarea class="input" rows="2"></textarea></div>
+    <div style="margin-top:12px;"><label class="label">Immediate action</label><input class="input"/></div>
+    <div style="margin-top:12px;"><label class="label">5-Whys (add/remove rows)</label>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <input class="input" placeholder="Why 1 · ..."/>
+        <input class="input" placeholder="Why 2 · ..."/>
+        <input class="input" placeholder="Why 3 · ..."/>
+        <input class="input" placeholder="Why 4 · ..."/>
+        <input class="input" placeholder="Why 5 · ..."/>
+        <button class="chip-btn" style="width:fit-content;">＋ Add another</button>
+      </div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Root cause identified</label><textarea class="input" rows="2"></textarea></div>
+    <div style="margin-top:12px;"><label class="label">CAPA taken (step by step)</label><textarea class="input" rows="3"></textarea></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+      <div><label class="label">CAPA category</label><select class="select"><option>Production Process Modified</option><option>Business Process Modified</option><option>Machine Design Modified</option><option>Visual Control Introduced</option><option>PM Checklist Updated</option><option>One Point Lesson</option></select></div>
+      <div><label class="label">SAP notification no. (if any)</label><input class="input" placeholder="SAP-..."/></div>
+    </div>
+    <div style="margin-top:12px;"><label class="label">Supporting documents</label><div class="input" style="border-style:dashed; text-align:center; padding:20px;">📎 Drop files here</div></div>
+  `
+};
+
+redraw();
+</script>
+</body>
+</html>
